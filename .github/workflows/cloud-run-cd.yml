@@ -1,7 +1,9 @@
-name: Cloud Run CD
+
+name: Next.js CI/CD
 
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches:
       - main
@@ -12,19 +14,56 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: cloud-run-dev
-  cancel-in-progress: false
-
 jobs:
+  web:
+    name: Next.js checks
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test --if-present
+
   deploy:
-    if: github.repository == 'ayankz/oi-boy-edu' && github.ref == 'refs/heads/main'
+    name: Deploy to Cloud Run
+    needs: web
+
+    if: github.repository == 'ayankz/oi-boy-edu' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: cloud-run-dev
+
+    concurrency:
+      group: cloud-run-dev
+      cancel-in-progress: false
+
     permissions:
       contents: read
       id-token: write
+
     env:
       CLOUD_RUN_PROJECT: oi-boy-dev
       CLOUD_RUN_REGION: australia-southeast1
@@ -34,7 +73,7 @@ jobs:
       CLOUD_RUN_HEALTH_URL: ${{ vars.CLOUD_RUN_HEALTH_URL }}
 
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
 
@@ -45,13 +84,13 @@ jobs:
           docker build --platform linux/amd64 --tag "$image" apps/web
           echo "IMAGE_TAG=$image" >> "$GITHUB_ENV"
 
-      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
         with:
           project_id: ${{ env.CLOUD_RUN_PROJECT }}
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
 
-      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db
 
       - name: Publish the image and resolve its digest
         run: |
