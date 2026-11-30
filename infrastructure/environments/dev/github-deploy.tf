@@ -30,11 +30,10 @@ resource "google_iam_workload_identity_pool_provider" "github_cd" {
   }
 
   attribute_condition = <<-CEL
+    assertion.repository_owner_id == '51114264' &&
     assertion.repository_id == '${var.github_repository_id}' &&
     assertion.ref == 'refs/heads/main' &&
-    assertion.workflow_ref == 'ayankz/oi-boy-edu/.github/workflows/cloud-run-cd.yml@refs/heads/main' &&
-    assertion.event_name == 'workflow_dispatch' &&
-    assertion.sub == 'repo:ayankz/oi-boy-edu:environment:cloud-run-dev'
+    assertion.environment == 'cloud-run-dev'
   CEL
 }
 
