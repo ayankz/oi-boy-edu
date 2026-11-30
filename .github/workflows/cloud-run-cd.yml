@@ -1,0 +1,60 @@
+name: Cloud Run CD
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cloud-run-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'ayankz/oi-boy-edu' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: cloud-run-dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CLOUD_RUN_PROJECT: oi-boy-dev
+      CLOUD_RUN_REGION: australia-southeast1
+      CLOUD_RUN_SERVICE: oi-boy-web
+      REGISTRY_HOST: australia-southeast1-docker.pkg.dev
+      IMAGE_REPOSITORY: australia-southeast1-docker.pkg.dev/oi-boy-dev/oi-boy/web
+      CLOUD_RUN_HEALTH_URL: ${{ vars.CLOUD_RUN_HEALTH_URL }}
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Build the web image
+        run: |
+          set -euo pipefail
+          image="${IMAGE_REPOSITORY}:${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker build --platform linux/amd64 --tag "$image" apps/web
+          echo "IMAGE_TAG=$image" >> "$GITHUB_ENV"
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: ${{ env.CLOUD_RUN_PROJECT }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Publish the image and resolve its digest
+        run: |
+          set -euo pipefail
+          gcloud auth configure-docker "$REGISTRY_HOST" --quiet
+          docker push "$IMAGE_TAG"
+          digest=$(gcloud artifacts docker images describe "$IMAGE_TAG" \
+            --format='value(image_summary.digest)')
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "DEPLOY_IMAGE=$IMAGE_REPOSITORY@$digest" >> "$GITHUB_ENV"
+
+      - name: Stage, promote, and verify the revision
+        run: bash scripts/deploy-cloud-run.sh

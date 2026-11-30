@@ -4,4 +4,8 @@ resource "google_artifact_registry_repository" "main" {
   repository_id = var.repository_id
   description   = "Oi-Boy Docker Images"
   format        = "DOCKER"
+
+  docker_config {
+    immutable_tags = true
+  }
 }
