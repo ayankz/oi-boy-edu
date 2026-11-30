@@ -32,8 +32,12 @@ previous_traffic=$(jq -er '
 echo "Previous traffic split: $previous_traffic"
 
 check_health() {
+  local expected_revision=${1:-}
   curl --fail --silent --show-error --max-time 10 "$CLOUD_RUN_HEALTH_URL" |
-    jq -e '.status == "ok" and .service == "oi-boy-web"' > /dev/null
+    jq -e --arg expected_revision "$expected_revision" '
+      .status == "ok" and .service == "oi-boy-web"
+      and ($expected_revision == "" or .revision == $expected_revision)
+    ' > /dev/null
 }
 
 check_health
@@ -47,7 +51,7 @@ update_traffic() {
 
 if update_traffic "$revision=100"; then
   for attempt in {1..6}; do
-    if check_health; then
+    if check_health "$revision"; then
       echo "Health check passed for $revision."
       exit 0
     fi
@@ -57,7 +61,7 @@ if update_traffic "$revision=100"; then
   done
 fi
 
-echo "Promotion or health check failed. Restoring $previous_traffic." >&2
+echo "Promotion or public health check for $revision failed. Restoring $previous_traffic." >&2
 if ! update_traffic "$previous_traffic"; then
   echo "Automatic rollback failed. Restore the logged traffic split manually." >&2
 fi
