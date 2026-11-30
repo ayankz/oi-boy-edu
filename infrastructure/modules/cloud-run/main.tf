@@ -7,6 +7,11 @@ resource "google_cloud_run_v2_service" "main" {
   ingress              = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
   invoker_iam_disabled = true
 
+  lifecycle {
+    # The deployment workflow owns the image and traffic after initial provisioning.
+    ignore_changes = [template[0].containers[0].image, traffic]
+  }
+
   template {
     service_account = var.service_account_email
 
@@ -20,6 +25,17 @@ resource "google_cloud_run_v2_service" "main" {
 
       ports {
         container_port = 8080
+      }
+
+      startup_probe {
+        period_seconds    = 3
+        timeout_seconds   = 2
+        failure_threshold = 10
+
+        http_get {
+          path = "/api/health"
+          port = 8080
+        }
       }
 
       resources {
