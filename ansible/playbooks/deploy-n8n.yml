@@ -1,0 +1,61 @@
+---
+- name: Deploy n8n
+  hosts: n8n
+  become: true
+
+  vars_files:
+    - ../secrets/n8n.yml
+
+  tasks:
+    - name: Create n8n directory
+      ansible.builtin.file:
+        path: /opt/n8n
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Copy Docker Compose file
+      ansible.builtin.copy:
+        src: ../files/n8n/compose.yaml
+        dest: /opt/n8n/compose.yaml
+        mode: "0644"
+
+    - name: Create environment file
+      ansible.builtin.copy:
+        dest: /opt/n8n/.env
+        owner: root
+        group: root
+        mode: "0600"
+        content: |
+          N8N_ENCRYPTION_KEY={{ n8n_encryption_key }}
+          N8N_HOST=localhost
+          N8N_PORT=5678
+          N8N_PROTOCOL=http
+          GENERIC_TIMEZONE=Pacific/Auckland
+          TZ=Pacific/Auckland
+          N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+          N8N_RUNNERS_ENABLED=true
+      no_log: true
+
+    - name: Create n8n TLS directory
+      ansible.builtin.file:
+        path: /opt/n8n/tls
+        state: directory
+        owner: "1000"
+        group: "1000"
+        mode: "0755"
+
+    - name: Copy Root CA certificate
+      ansible.builtin.copy:
+        src: ../files/n8n/tls/ca.crt
+        dest: /opt/n8n/tls/ca.crt
+        owner: "1000"
+        group: "1000"
+        mode: "0644"
+
+    - name: Start n8n container
+      community.docker.docker_compose_v2:
+        project_src: /opt/n8n
+        state: present
+        wait: true

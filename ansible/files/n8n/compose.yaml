@@ -1,0 +1,23 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:stable
+    container_name: oi-boy-n8n
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:5678:5678"
+
+    env_file:
+      - .env
+
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - type: bind
+        source: ./tls
+        target: /opt/custom-certificates
+        read_only: false
+        bind:
+          create_host_path: false
+
+volumes:
+  n8n_data:

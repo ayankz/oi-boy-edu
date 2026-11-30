@@ -1,0 +1,72 @@
+---
+- name: Deploy WordPress
+  hosts: wordpress
+  become: true
+
+  vars_files:
+    - ../secrets/mysql.yml
+
+  tasks:
+    - name: Create WordPress directory
+      ansible.builtin.file:
+        path: /opt/oi-boy/wordpress
+        state: directory
+        mode: '0750'
+
+    - name: Copy Docker Compose configuration
+      ansible.builtin.copy:
+        src: ../files/wordpress/compose.yaml
+        dest: /opt/oi-boy/wordpress/compose.yaml
+        mode: '0644'
+
+    - name: Create WordPress environment file
+      ansible.builtin.copy:
+        dest: /opt/oi-boy/wordpress/.env
+        mode: '0600'
+        content: |
+          WORDPRESS_DB_HOST=10.10.2.2:3306
+          WORDPRESS_DB_NAME=wordpress
+          WORDPRESS_DB_USER=wp_user
+          WORDPRESS_DB_PASSWORD={{ mysql_wordpress_password }}
+      no_log: true
+
+    - name: Create WordPress TLS directory
+      ansible.builtin.file:
+        path: /opt/oi-boy/wordpress/tls
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Copy WordPress TLS certificate
+      ansible.builtin.copy:
+        src: ../files/wordpress/tls/wordpress.crt
+        dest: /opt/oi-boy/wordpress/tls/wordpress.crt
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Copy WordPress TLS private key
+      ansible.builtin.copy:
+        src: ../files/wordpress/tls/wordpress.key
+        dest: /opt/oi-boy/wordpress/tls/wordpress.key
+        owner: root
+        group: root
+        mode: "0600"
+        decrypt: true
+      no_log: true
+
+    - name: Copy Apache SSL configuration
+      ansible.builtin.copy:
+        src: ../files/wordpress/ssl.conf
+        dest: /opt/oi-boy/wordpress/ssl.conf
+        owner: root
+        group: root
+        mode: "0644"
+        
+    - name: Deploy WordPress container
+      community.docker.docker_compose_v2:
+        project_src: /opt/oi-boy/wordpress
+        state: present
+        wait: true
+        wait_timeout: 180

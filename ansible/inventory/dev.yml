@@ -1,0 +1,21 @@
+all:
+  vars:
+    ansible_connection: google.cloud.iap
+    ansible_gcloud_project: oi-boy-dev
+    ansible_gcloud_zone: australia-southeast1-a
+    ansible_user: ayankznz_gmail_com
+    ansible_gcloud_private_key_file: ~/.ssh/google_compute_engine
+    ansible_python_interpreter: /usr/bin/python3
+
+  children:
+    wordpress:
+      hosts:
+        oi-boy-wordpress:
+
+    mysql:
+      hosts:
+        oi-boy-mysql:
+
+    n8n:
+      hosts:
+        oi-boy-n8n:

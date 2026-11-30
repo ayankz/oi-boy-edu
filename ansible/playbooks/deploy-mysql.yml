@@ -1,0 +1,39 @@
+---
+- name: Deploy MySQL
+  hosts: mysql
+  become: true
+
+  vars_files:
+    - ../secrets/mysql.yml
+
+  tasks:
+    - name: Create MySQL directory
+      ansible.builtin.file:
+        path: /opt/oi-boy/mysql
+        state: directory
+        mode: '0750'
+
+    - name: Copy Docker Compose configuration
+      ansible.builtin.copy:
+        src: ../files/mysql/compose.yaml
+        dest: /opt/oi-boy/mysql/compose.yaml
+        mode: '0644'
+
+    - name: Create MySQL environment file
+      ansible.builtin.copy:
+        dest: /opt/oi-boy/mysql/.env
+        mode: '0600'
+        content: |
+          MYSQL_ROOT_PASSWORD={{ mysql_root_password }}
+          MYSQL_DATABASE=wordpress
+          MYSQL_USER=wp_user
+          MYSQL_PASSWORD={{ mysql_wordpress_password }}
+      no_log: true
+
+    - name: Deploy MySQL container
+      community.docker.docker_compose_v2:
+        project_src: /opt/oi-boy/mysql
+        state: present
+        wait: true
+        wait_timeout: 180
+      no_log: true

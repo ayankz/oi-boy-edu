@@ -1,0 +1,46 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+tfplan
+crash.log
+crash.*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
+application_default_credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.csr
+*.srl
+*.failed
+.oi-boy-vault-pass
+.oi-boy-pki/
+
+# Allow encrypted WordPress private key
+!ansible/files/wordpress/tls/wordpress.key
+
+# macOS
+.DS_Store
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# IDE
+.idea/
+.vscode/

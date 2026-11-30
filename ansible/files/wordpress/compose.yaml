@@ -1,0 +1,29 @@
+services:
+  wordpress:
+    image: wordpress:php8.3-apache
+    container_name: oi-boy-wordpress
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    env_file:
+      - .env
+
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./tls:/etc/apache2/tls:ro
+      - ./ssl.conf:/etc/apache2/sites-available/oi-boy-ssl.conf:ro
+
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        a2enmod ssl
+        a2ensite oi-boy-ssl
+        apache2ctl configtest
+        exec docker-entrypoint.sh apache2-foreground
+
+volumes:
+  wordpress_data:
