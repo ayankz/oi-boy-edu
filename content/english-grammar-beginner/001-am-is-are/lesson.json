@@ -1,0 +1,1005 @@
+{
+  "schemaVersion": 1,
+  "practice": [
+    {
+      "id": "u01-p001",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "I ___ at home.",
+      "hint": "Look at the first word. I goes with one special form.",
+      "explanation": "Use am after I: I am at home.",
+      "options": [
+        "am",
+        "is",
+        "are"
+      ],
+      "correctAnswer": "am"
+    },
+    {
+      "id": "u01-p002",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "She ___ my sister.",
+      "hint": "She uses the same form as he.",
+      "explanation": "Use is after she: She is my sister.",
+      "options": [
+        "are",
+        "is",
+        "am"
+      ],
+      "correctAnswer": "is"
+    },
+    {
+      "id": "u01-p003",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Complete the sentence with one word.",
+      "question": "You ___ in my class.",
+      "hint": "You uses the same form as we.",
+      "explanation": "Use are after you, for one person or more than one person.",
+      "acceptedAnswers": [
+        "are"
+      ]
+    },
+    {
+      "id": "u01-p004",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Complete the sentence with one word.",
+      "question": "He ___ a nurse.",
+      "hint": "Use the same form as in She is.",
+      "explanation": "Use is after he: He is a nurse.",
+      "acceptedAnswers": [
+        "is"
+      ]
+    },
+    {
+      "id": "u01-p005",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "It ___ cold in here.",
+      "hint": "It takes the same form as he and she.",
+      "explanation": "Use is after it: It is cold in here.",
+      "options": [
+        "are",
+        "is",
+        "am"
+      ],
+      "correctAnswer": "is"
+    },
+    {
+      "id": "u01-p006",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "We ___ on the bus.",
+      "hint": "Use the same form as in You are.",
+      "explanation": "Use are after we: We are on the bus.",
+      "options": [
+        "is",
+        "am",
+        "are"
+      ],
+      "correctAnswer": "are"
+    },
+    {
+      "id": "u01-p007",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Complete the sentence with one word.",
+      "question": "They ___ at the park.",
+      "hint": "They and we take the same form.",
+      "explanation": "Use are after they: They are at the park.",
+      "acceptedAnswers": [
+        "are"
+      ]
+    },
+    {
+      "id": "u01-p008",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "am / ready. / I",
+      "hint": "Start with the capital I.",
+      "explanation": "Start with I, follow it with am, and finish with ready.",
+      "words": [
+        "am",
+        "ready.",
+        "I"
+      ],
+      "correctOrder": [
+        "I",
+        "am",
+        "ready."
+      ]
+    },
+    {
+      "id": "u01-p009",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Complete the sentence with one word.",
+      "question": "I ___ ten years old.",
+      "hint": "Start by saying I aloud and think of the form that follows it.",
+      "explanation": "In English, use am after I to give your age.",
+      "acceptedAnswers": [
+        "am"
+      ]
+    },
+    {
+      "id": "u01-p010",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "They ___ cousins.",
+      "hint": "Match the verb to they.",
+      "explanation": "Use are after they, even when the sentence says who the people are.",
+      "options": [
+        "is",
+        "are",
+        "am"
+      ],
+      "correctAnswer": "are"
+    },
+    {
+      "id": "u01-p011",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "early. / You / are",
+      "hint": "Find the word with a capital letter.",
+      "explanation": "You comes first, followed by are and then early.",
+      "words": [
+        "early.",
+        "You",
+        "are"
+      ],
+      "correctOrder": [
+        "You",
+        "are",
+        "early."
+      ]
+    },
+    {
+      "id": "u01-p012",
+      "type": "error_correction",
+      "level": "A1",
+      "instruction": "Add the missing form of be Write the full sentence with a period.",
+      "question": "She in the garden.",
+      "hint": "Put the missing verb between She and in.",
+      "explanation": "Add is after she. A sentence like this needs a form of be.",
+      "acceptedAnswers": [
+        "She is in the garden."
+      ]
+    },
+    {
+      "id": "u01-p013",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "He ___ not angry.",
+      "hint": "Choose the verb for he first. Not stays where it is.",
+      "explanation": "Use is with he. Put not after is to make the sentence negative.",
+      "options": [
+        "are",
+        "am",
+        "is"
+      ],
+      "correctAnswer": "is"
+    },
+    {
+      "id": "u01-p014",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Add one word to make the sentence negative.",
+      "question": "We are ___ in the same group.",
+      "hint": "Make the sentence negative.",
+      "explanation": "Put not after are to make We are negative.",
+      "acceptedAnswers": [
+        "not"
+      ]
+    },
+    {
+      "id": "u01-p015",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "I ___ not from here.",
+      "hint": "The word not comes after the verb.",
+      "explanation": "Use am after I and put not after am.",
+      "options": [
+        "is",
+        "are",
+        "am"
+      ],
+      "correctAnswer": "am"
+    },
+    {
+      "id": "u01-p016",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "not / heavy. / is / It",
+      "hint": "Place not right after is.",
+      "explanation": "The order is it, is, not, then heavy.",
+      "words": [
+        "not",
+        "heavy.",
+        "is",
+        "It"
+      ],
+      "correctOrder": [
+        "It",
+        "is",
+        "not",
+        "heavy."
+      ]
+    },
+    {
+      "id": "u01-p017",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Complete the sentence with one word.",
+      "question": "She ___ not on the list.",
+      "hint": "Use the same verb as in She is here.",
+      "explanation": "Use is with she in both affirmative and negative sentences.",
+      "acceptedAnswers": [
+        "is"
+      ]
+    },
+    {
+      "id": "u01-p018",
+      "type": "error_correction",
+      "level": "A1",
+      "instruction": "Replace the incorrect form of be Write the full sentence with a period.",
+      "question": "They is next to the door.",
+      "hint": "Find the form used with they.",
+      "explanation": "Use are with they. Keep the rest of the sentence the same.",
+      "acceptedAnswers": [
+        "They are next to the door."
+      ]
+    },
+    {
+      "id": "u01-p019",
+      "type": "sentence_transformation",
+      "level": "A1",
+      "instruction": "Make the sentence negative using two separate words for the verb and not Write the full sentence with a period.",
+      "question": "You are late.",
+      "hint": "Keep You are at the start.",
+      "explanation": "Keep are after you and add not after are.",
+      "acceptedAnswers": [
+        "You are not late."
+      ]
+    },
+    {
+      "id": "u01-p020",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "We ___ hungry.",
+      "hint": "First complete We are not, then shorten the last two words.",
+      "explanation": "Use are with we. Aren't is the short form of are not.",
+      "options": [
+        "aren't",
+        "isn't",
+        "am not"
+      ],
+      "correctAnswer": "aren't"
+    },
+    {
+      "id": "u01-p021",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Write the short form of He is. Use a capital H and a straight apostrophe.",
+      "question": "___ in the kitchen.",
+      "hint": "Join He and is and use an apostrophe.",
+      "explanation": "He's is the short form of He is in this sentence.",
+      "acceptedAnswers": [
+        "He's"
+      ]
+    },
+    {
+      "id": "u01-p022",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "a / student. / I'm",
+      "hint": "Start with the short form of I am.",
+      "explanation": "I'm means I am. Put it before a student.",
+      "words": [
+        "a",
+        "student.",
+        "I'm"
+      ],
+      "correctOrder": [
+        "I'm",
+        "a",
+        "student."
+      ]
+    },
+    {
+      "id": "u01-p023",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "It ___ open.",
+      "hint": "Start with It is not and shorten is not.",
+      "explanation": "Use is with it. Isn't is the short form of is not.",
+      "options": [
+        "isn't",
+        "aren't",
+        "am not"
+      ],
+      "correctAnswer": "isn't"
+    },
+    {
+      "id": "u01-p024",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Write the short form of We are. Use a capital W and a straight apostrophe.",
+      "question": "___ lost.",
+      "hint": "Join We and are.",
+      "explanation": "We're is the short form of We are.",
+      "acceptedAnswers": [
+        "We're"
+      ]
+    },
+    {
+      "id": "u01-p025",
+      "type": "sentence_transformation",
+      "level": "A1",
+      "instruction": "Join the subject and verb to make a contraction Write the full sentence with a period.",
+      "question": "She is busy.",
+      "hint": "Join She and is.",
+      "explanation": "She is becomes She's. The apostrophe marks the missing i in is.",
+      "acceptedAnswers": [
+        "She's busy.",
+        "She’s busy."
+      ]
+    },
+    {
+      "id": "u01-p026",
+      "type": "error_correction",
+      "level": "A1",
+      "instruction": "Replace the incorrect form of be Write the full sentence with a period.",
+      "question": "You is very kind.",
+      "hint": "Think of the verb in You are welcome.",
+      "explanation": "Use are after you, even when you are speaking to just one person.",
+      "acceptedAnswers": [
+        "You are very kind."
+      ]
+    },
+    {
+      "id": "u01-p027",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "___ in Room 4.",
+      "hint": "The full sentence begins They are.",
+      "explanation": "Add ’re to They without a space to write They're in Room 4.",
+      "options": [
+        "They's",
+        "They'm",
+        "They're"
+      ],
+      "correctAnswer": "They're"
+    },
+    {
+      "id": "u01-p028",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Complete the sentence with one word.",
+      "question": "I ___ not thirsty.",
+      "hint": "Use the form of be that goes with I.",
+      "explanation": "The full negative form is I am not.",
+      "acceptedAnswers": [
+        "am"
+      ]
+    },
+    {
+      "id": "u01-p029",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "at / isn't / work. / She",
+      "hint": "Keep at and work together.",
+      "explanation": "Start with She isn't, then add at work. Isn't means is not.",
+      "words": [
+        "at",
+        "isn't",
+        "work.",
+        "She"
+      ],
+      "correctOrder": [
+        "She",
+        "isn't",
+        "at",
+        "work."
+      ]
+    },
+    {
+      "id": "u01-p030",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "___ a doctor.",
+      "hint": "Shorten I am and leave not separate.",
+      "explanation": "Attach ’m to I to write I'm not a doctor. The contraction is in I am, and not stays separate.",
+      "options": [
+        "I'm not",
+        "I isn't",
+        "I aren't"
+      ],
+      "correctAnswer": "I'm not"
+    },
+    {
+      "id": "u01-p031",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Write the short form of is not. Use a straight apostrophe.",
+      "question": "He ___ afraid of dogs.",
+      "hint": "Join is and not.",
+      "explanation": "Isn't is the short form of is not. It goes after he.",
+      "acceptedAnswers": [
+        "isn't"
+      ]
+    },
+    {
+      "id": "u01-p032",
+      "type": "sentence_transformation",
+      "level": "A1",
+      "instruction": "Shorten are not to one word Write the full sentence with a period.",
+      "question": "They are not upstairs.",
+      "hint": "Keep They and upstairs as they are.",
+      "explanation": "Are not becomes aren't. They stays separate.",
+      "acceptedAnswers": [
+        "They aren't upstairs.",
+        "They aren’t upstairs."
+      ]
+    },
+    {
+      "id": "u01-p033",
+      "type": "error_correction",
+      "level": "A1",
+      "instruction": "Add the missing form of be Write the full sentence with a period.",
+      "question": "I not on the team.",
+      "hint": "Use the full form of be that goes with I.",
+      "explanation": "Add am between I and not to make I am not on the team.",
+      "acceptedAnswers": [
+        "I am not on the team."
+      ]
+    },
+    {
+      "id": "u01-p034",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "___ my best friend.",
+      "hint": "Start with the full form You are.",
+      "explanation": "Attach ’re to You without a space to write You're my best friend.",
+      "options": [
+        "You'm",
+        "You're",
+        "You's"
+      ],
+      "correctAnswer": "You're"
+    },
+    {
+      "id": "u01-p035",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Write the short form of They are. Use a capital T and a straight apostrophe.",
+      "question": "___ next to the window.",
+      "hint": "Join They and are.",
+      "explanation": "They're is the short form of They are.",
+      "acceptedAnswers": [
+        "They're"
+      ]
+    },
+    {
+      "id": "u01-p036",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "at / school. / not / We're",
+      "hint": "Start with the contraction for we are and put not after it.",
+      "explanation": "We're means we are. Not comes next, followed by at school.",
+      "words": [
+        "at",
+        "school.",
+        "not",
+        "We're"
+      ],
+      "correctOrder": [
+        "We're",
+        "not",
+        "at",
+        "school."
+      ]
+    },
+    {
+      "id": "u01-p037",
+      "type": "sentence_transformation",
+      "level": "A1",
+      "instruction": "Write the sentence without a contraction Write the full sentence with a period.",
+      "question": "I'm not sleepy.",
+      "hint": "Write the two words that make up the first contraction.",
+      "explanation": "I'm expands to I am. Keep not after am.",
+      "acceptedAnswers": [
+        "I am not sleepy."
+      ]
+    },
+    {
+      "id": "u01-p038",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Write the short form of are not. Use a straight apostrophe.",
+      "question": "You ___ on the wrong train.",
+      "hint": "Combine are and not into one word.",
+      "explanation": "Aren't is the short form of are not. It follows you.",
+      "acceptedAnswers": [
+        "aren't"
+      ]
+    },
+    {
+      "id": "u01-p039",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "We ___ not alone.",
+      "hint": "Choose the form that goes with we.",
+      "explanation": "Use are after we. In a negative sentence, not follows the verb.",
+      "options": [
+        "are",
+        "is",
+        "am"
+      ],
+      "correctAnswer": "are"
+    },
+    {
+      "id": "u01-p040",
+      "type": "error_correction",
+      "level": "A1",
+      "instruction": "Replace the incorrect form of be Write the full sentence with a period.",
+      "question": "It are very quiet here.",
+      "hint": "It takes the same form as she.",
+      "explanation": "Use is after it, including when you describe a place.",
+      "acceptedAnswers": [
+        "It is very quiet here."
+      ]
+    },
+    {
+      "id": "u01-p041",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "___ my new neighbour.",
+      "hint": "Think of the short form of She is.",
+      "explanation": "Attach ’s to She to write She's my new neighbour.",
+      "options": [
+        "She're",
+        "She's",
+        "She'm"
+      ],
+      "correctAnswer": "She's"
+    },
+    {
+      "id": "u01-p042",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Write the short form of It is. Use a capital I and a straight apostrophe.",
+      "question": "___ not a toy.",
+      "hint": "Shorten the first two words of It is not a toy.",
+      "explanation": "It's means It is here. Not stays separate.",
+      "acceptedAnswers": [
+        "It's"
+      ]
+    },
+    {
+      "id": "u01-p043",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "in / the / aren't / lift. / They",
+      "hint": "Put the negative contraction directly after They.",
+      "explanation": "Start with They aren't and then add in the lift.",
+      "words": [
+        "in",
+        "the",
+        "aren't",
+        "lift.",
+        "They"
+      ],
+      "correctOrder": [
+        "They",
+        "aren't",
+        "in",
+        "the",
+        "lift."
+      ]
+    },
+    {
+      "id": "u01-p044",
+      "type": "sentence_transformation",
+      "level": "A1",
+      "instruction": "Use one contraction to shorten the sentence. You can join the subject and verb or join the verb and not Write the full sentence with a period.",
+      "question": "He is not in the photo.",
+      "hint": "Try joining He and is, or joining is and not.",
+      "explanation": "He's not and He isn't both mean He is not. Each shortens a different pair of words.",
+      "acceptedAnswers": [
+        "He's not in the photo.",
+        "He’s not in the photo.",
+        "He isn't in the photo.",
+        "He isn’t in the photo."
+      ]
+    },
+    {
+      "id": "u01-p045",
+      "type": "error_correction",
+      "level": "A1",
+      "instruction": "Replace only the incorrect contraction Write the full sentence with a period.",
+      "question": "We isn't at the right stop.",
+      "hint": "Find the short form of are not.",
+      "explanation": "Use are with we. Replace isn't with aren't to keep the sentence negative.",
+      "acceptedAnswers": [
+        "We aren't at the right stop.",
+        "We aren’t at the right stop."
+      ]
+    },
+    {
+      "id": "u01-p046",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "___ at the front of the line.",
+      "hint": "Say the full form They are before you shorten it.",
+      "explanation": "Attach ’re to They to write They're at the front of the line.",
+      "options": [
+        "They'm",
+        "They're",
+        "They's"
+      ],
+      "correctAnswer": "They're"
+    },
+    {
+      "id": "u01-p047",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Complete the sentence with one word.",
+      "question": "I ___ not good at chess.",
+      "hint": "Keep the verb in its full form before not.",
+      "explanation": "Use am after I. The word not comes after am.",
+      "acceptedAnswers": [
+        "am"
+      ]
+    },
+    {
+      "id": "u01-p048",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "my / on / not / list. / You're",
+      "hint": "Start with the contraction and put not immediately after it.",
+      "explanation": "You're is the short form of You are. Put not after You're.",
+      "words": [
+        "my",
+        "on",
+        "not",
+        "list.",
+        "You're"
+      ],
+      "correctOrder": [
+        "You're",
+        "not",
+        "on",
+        "my",
+        "list."
+      ]
+    },
+    {
+      "id": "u01-p049",
+      "type": "sentence_transformation",
+      "level": "A1",
+      "instruction": "Use one contraction to shorten the sentence. You can join the subject and verb or join the verb and not Write the full sentence with a period.",
+      "question": "We are not in a hurry.",
+      "hint": "You can shorten We are or are not.",
+      "explanation": "We're not and We aren't both mean We are not.",
+      "acceptedAnswers": [
+        "We're not in a hurry.",
+        "We’re not in a hurry.",
+        "We aren't in a hurry.",
+        "We aren’t in a hurry."
+      ]
+    },
+    {
+      "id": "u01-p050",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Write the short form of is not. Use a straight apostrophe.",
+      "question": "She ___ at the ticket desk.",
+      "hint": "Use is with she and join it to not.",
+      "explanation": "Isn't joins is and not. It goes after she.",
+      "acceptedAnswers": [
+        "isn't"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "u01-q001",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "I ___ in the blue group.",
+      "explanation": "Use am with I.",
+      "options": [
+        "are",
+        "am",
+        "is"
+      ],
+      "correctAnswer": "am"
+    },
+    {
+      "id": "u01-q002",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Complete the sentence with one word.",
+      "question": "He ___ my uncle.",
+      "explanation": "Use is with he.",
+      "acceptedAnswers": [
+        "is"
+      ]
+    },
+    {
+      "id": "u01-q003",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "You ___ very helpful.",
+      "explanation": "Use are with you.",
+      "options": [
+        "are",
+        "is",
+        "am"
+      ],
+      "correctAnswer": "are"
+    },
+    {
+      "id": "u01-q004",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Complete the sentence with one word.",
+      "question": "It ___ warm outside.",
+      "explanation": "Use is with it when you describe the weather.",
+      "acceptedAnswers": [
+        "is"
+      ]
+    },
+    {
+      "id": "u01-q005",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "are / lunch. / at / They",
+      "explanation": "Start with They are and then add at lunch.",
+      "words": [
+        "are",
+        "lunch.",
+        "at",
+        "They"
+      ],
+      "correctOrder": [
+        "They",
+        "are",
+        "at",
+        "lunch."
+      ]
+    },
+    {
+      "id": "u01-q006",
+      "type": "error_correction",
+      "level": "A1",
+      "instruction": "Add the missing form of be Write the full sentence with a period.",
+      "question": "We near the library.",
+      "explanation": "Add are after we to make a complete sentence.",
+      "acceptedAnswers": [
+        "We are near the library."
+      ]
+    },
+    {
+      "id": "u01-q007",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "She ___ not with us.",
+      "explanation": "Use is with she. Not goes after is.",
+      "options": [
+        "am",
+        "are",
+        "is"
+      ],
+      "correctAnswer": "is"
+    },
+    {
+      "id": "u01-q008",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Add one word to make the sentence negative.",
+      "question": "They are ___ in the red group.",
+      "explanation": "Add not after are to make the sentence negative.",
+      "acceptedAnswers": [
+        "not"
+      ]
+    },
+    {
+      "id": "u01-q009",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "not / He / pilot. / is / a",
+      "explanation": "Put is after he, then add not before a pilot.",
+      "words": [
+        "not",
+        "He",
+        "pilot.",
+        "is",
+        "a"
+      ],
+      "correctOrder": [
+        "He",
+        "is",
+        "not",
+        "a",
+        "pilot."
+      ]
+    },
+    {
+      "id": "u01-q010",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "___ at the market.",
+      "explanation": "Attach ’re to We to write We're at the market.",
+      "options": [
+        "We's",
+        "We'm",
+        "We're"
+      ],
+      "correctAnswer": "We're"
+    },
+    {
+      "id": "u01-q011",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Write the short form of She is. Use a capital S and a straight apostrophe.",
+      "question": "___ a good singer.",
+      "explanation": "She's is the short form of She is here.",
+      "acceptedAnswers": [
+        "She's"
+      ]
+    },
+    {
+      "id": "u01-q012",
+      "type": "error_correction",
+      "level": "A1",
+      "instruction": "Replace the incorrect form of be Write the full sentence with a period.",
+      "question": "I is happy with my new bag.",
+      "explanation": "Use am after I, then keep the rest of the sentence.",
+      "acceptedAnswers": [
+        "I am happy with my new bag."
+      ]
+    },
+    {
+      "id": "u01-q013",
+      "type": "sentence_transformation",
+      "level": "A1",
+      "instruction": "Shorten is not to one word Write the full sentence with a period.",
+      "question": "It is not safe here.",
+      "explanation": "Is not becomes isn't. It stays separate.",
+      "acceptedAnswers": [
+        "It isn't safe here.",
+        "It isn’t safe here."
+      ]
+    },
+    {
+      "id": "u01-q014",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "They ___ from this town.",
+      "explanation": "Use are with they, and aren't is the short form of are not.",
+      "options": [
+        "isn't",
+        "aren't",
+        "am not"
+      ],
+      "correctAnswer": "aren't"
+    },
+    {
+      "id": "u01-q015",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Write the short form of are not. Use a straight apostrophe.",
+      "question": "You ___ in the right place.",
+      "explanation": "Aren't is the short form of are not.",
+      "acceptedAnswers": [
+        "aren't"
+      ]
+    },
+    {
+      "id": "u01-q016",
+      "type": "word_ordering",
+      "level": "A1",
+      "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+      "question": "in / not / your / group. / I'm",
+      "explanation": "I'm is short for I am. Not follows the contraction.",
+      "words": [
+        "in",
+        "not",
+        "your",
+        "group.",
+        "I'm"
+      ],
+      "correctOrder": [
+        "I'm",
+        "not",
+        "in",
+        "your",
+        "group."
+      ]
+    },
+    {
+      "id": "u01-q017",
+      "type": "error_correction",
+      "level": "A1",
+      "instruction": "Replace only the incorrect contraction Write the full sentence with a period.",
+      "question": "He aren't in the shop.",
+      "explanation": "He goes with is, so use isn't for the negative contraction.",
+      "acceptedAnswers": [
+        "He isn't in the shop.",
+        "He isn’t in the shop."
+      ]
+    },
+    {
+      "id": "u01-q018",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the option that completes the sentence.",
+      "question": "___ not my coat.",
+      "explanation": "Attach ’s to It to write It's not my coat.",
+      "options": [
+        "It'm",
+        "It're",
+        "It's"
+      ],
+      "correctAnswer": "It's"
+    },
+    {
+      "id": "u01-q019",
+      "type": "fill_in_the_blank",
+      "level": "A1",
+      "instruction": "Write the short form of I am. Use a capital I and a straight apostrophe.",
+      "question": "___ at the pool.",
+      "explanation": "I'm is the short form of I am.",
+      "acceptedAnswers": [
+        "I'm"
+      ]
+    },
+    {
+      "id": "u01-q020",
+      "type": "sentence_transformation",
+      "level": "A1",
+      "instruction": "Use one contraction to shorten the sentence. You can join the subject and verb or join the verb and not Write the full sentence with a period.",
+      "question": "She is not on the first floor.",
+      "explanation": "She's not and She isn't both mean She is not.",
+      "acceptedAnswers": [
+        "She's not on the first floor.",
+        "She’s not on the first floor.",
+        "She isn't on the first floor.",
+        "She isn’t on the first floor."
+      ]
+    }
+  ]
+}
