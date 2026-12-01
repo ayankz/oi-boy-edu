@@ -1,0 +1,373 @@
+{
+  "name": "Oi-Boy — Import Lesson Content",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "import-lesson",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -816,
+        -96
+      ],
+      "id": "02eaedd1-26d6-4535-ac5b-9ac670638ce2",
+      "name": "Webhook",
+      "webhookId": "09804093-0254-42ac-b827-beecafd297ba",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "jiB18IC7aIJzz6le",
+          "name": "Oi-Boy Content Import Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.body;\n\nif (!input || input.schemaVersion !== 1) {\n    throw new Error(\"Unsupported schema version\");\n}\n\nif (!input.course?.slug) {\n    throw new Error(\"Course slug is required\");\n}\n\nif (!input.module?.slug) {\n    throw new Error(\"Module slug is required\");\n}\n\nif (!input.lesson?.slug || !input.lesson?.title) {\n    throw new Error(\"Lesson slug and title are required\");\n}\n\nif (!Number.isInteger(input.lesson.order) || input.lesson.order < 1) {\n    throw new Error(\"Invalid lesson order\");\n}\n\nif (!Array.isArray(input.practice) || input.practice.length === 0) {\n    throw new Error(\"Invalid practice content\");\n}\n\nif (!Array.isArray(input.quiz) || input.quiz.length === 0) {\n    throw new Error(\"Invalid quiz content\");\n}\n\nreturn [{ json: input }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        -96
+      ],
+      "id": "40c90274-55e9-42af-b3f9-3d6d34411d48",
+      "name": "Validate Lesson Input"
+    },
+    {
+      "parameters": {
+        "url": "https://10.10.1.2/wp-json/wp/v2/courses",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "slug",
+              "value": "={{ $json.course.slug }}"
+            },
+            {
+              "name": "_fields",
+              "value": "id,slug,title"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -416,
+        -96
+      ],
+      "id": "05792026-a0b1-4142-a491-ec202ca2df4e",
+      "name": "Find Course",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "AsfyfocTBoDPfNlm",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const courses = $input.all()\n    .map(item => item.json)\n    .filter(course => Number.isInteger(course.id));\n\nif (courses.length === 0) {\n    throw new Error(\"Course not found\");\n}\n\nif (courses.length > 1) {\n    throw new Error(\"Multiple courses found\");\n}\n\nconst input = $('Validate Lesson Input').first().json;\n\nreturn [{\n    json: {\n        ...input,\n        courseId: courses[0].id\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        -96
+      ],
+      "id": "0f74f649-5c82-47f7-a7b0-5b26fab7614c",
+      "name": "Resolve Course ID"
+    },
+    {
+      "parameters": {
+        "url": "https://10.10.1.2/wp-json/wp/v2/modules",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "slug",
+              "value": "={{ $json.module.slug }}"
+            },
+            {
+              "name": "_fields",
+              "value": "id,slug,acf"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -16,
+        -96
+      ],
+      "id": "fa2056e7-0516-4bf1-a830-dee7a844c299",
+      "name": "Find Module",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "AsfyfocTBoDPfNlm",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('Resolve Course ID').first().json;\n\nconst modules = $input.all()\n    .map(item => item.json)\n    .filter(module =>\n        Number.isInteger(module.id) &&\n        module.acf?.course === input.courseId\n    );\n\nif (modules.length === 0) {\n    throw new Error(\"Module not found in the specified course\");\n}\n\nif (modules.length > 1) {\n    throw new Error(\"Multiple modules found\");\n}\n\nreturn [{\n    json: {\n        ...input,\n        moduleId: modules[0].id\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -96
+      ],
+      "id": "be566ab4-ef88-4985-a361-550f3fa509ba",
+      "name": "Resolve Module ID"
+    },
+    {
+      "parameters": {
+        "url": "https://10.10.1.2/wp-json/wp/v2/lessons",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "slug",
+              "value": "={{ $json.lesson.slug }}"
+            },
+            {
+              "name": "_fields",
+              "value": "id,slug,status,acf"
+            },
+            {
+              "name": "status",
+              "value": "publish,draft"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "e965a921-056c-4948-bff1-d20d012c6f76",
+      "name": "Find Lesson",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "AsfyfocTBoDPfNlm",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('Resolve Module ID').first().json;\n\nconst lessons = $input.all()\n    .map(item => item.json)\n    .filter(lesson => Number.isInteger(lesson.id));\n\nif (lessons.length > 1) {\n    throw new Error(\"Multiple lessons found\");\n}\n\nconst existing = lessons[0];\n\nif (existing && existing.acf?.module !== input.moduleId) {\n    throw new Error(\"Lesson slug belongs to another module\");\n}\n\nif (existing && existing.status !== \"draft\") {\n    throw new Error(\"Only draft lessons can be updated\");\n}\n\nreturn [{\n    json: {\n        ...input,\n        lessonId: existing?.id ?? null,\n        operation: existing ? \"update\" : \"create\"\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "57dbc2df-602b-45da-82f8-31608f74d471",
+      "name": "Resolve Lesson ID"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nreturn [{\n    json: {\n        lessonId: input.lessonId,\n        operation: input.operation,\n\n        payload: {\n            title: input.lesson.title,\n            slug: input.lesson.slug,\n            content: input.lesson.explanation,\n            status: \"draft\",\n\n            acf: {\n                module: input.moduleId,\n                order: input.lesson.order,\n                youtube_video_id: input.lesson.youtubeVideoId,\n                practice: JSON.stringify(input.practice),\n                quiz: JSON.stringify(input.quiz)\n            }\n        }\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "814fd132-9493-4121-8b67-7fad17709599",
+      "name": "Prepare WordPress Payload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://10.10.1.2/wp-json/wp/v2/lessons' + ($json.lessonId ? '/' + $json.lessonId : '') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "5f000e40-f8c6-45ba-9ede-80a815d6860e",
+      "name": "Create or Update Draft",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "AsfyfocTBoDPfNlm",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n    success: true,\n    operation: $('Prepare WordPress Payload').first().json.operation,\n    courseId: $('Resolve Course ID').first().json.courseId,\n    moduleId: $json.acf.module,\n    lessonId: $json.id,\n    slug: $json.slug,\n    status: $json.status,\n    practiceCount: $('Validate Lesson Input').first().json.practice.length,\n    quizCount: $('Validate Lesson Input').first().json.quiz.length\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1344,
+        -96
+      ],
+      "id": "39c20964-7d73-463e-9c8e-b6e1c9f68af9",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Lesson Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Lesson Input": {
+      "main": [
+        [
+          {
+            "node": "Find Course",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Course": {
+      "main": [
+        [
+          {
+            "node": "Resolve Course ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Course ID": {
+      "main": [
+        [
+          {
+            "node": "Find Module",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Module": {
+      "main": [
+        [
+          {
+            "node": "Resolve Module ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Module ID": {
+      "main": [
+        [
+          {
+            "node": "Find Lesson",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Lesson": {
+      "main": [
+        [
+          {
+            "node": "Resolve Lesson ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Lesson ID": {
+      "main": [
+        [
+          {
+            "node": "Prepare WordPress Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare WordPress Payload": {
+      "main": [
+        [
+          {
+            "node": "Create or Update Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create or Update Draft": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e29d9326-5be5-4375-9f3e-3f7dc7556b58",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "141776bee41c72b9b94ec72bc0fbecbafa6a0d60703d6aa94e5581a5a61dd5bf"
+  },
+  "nodeGroups": [],
+  "id": "WFat5RsJFqYdO6K3",
+  "tags": []
+}
