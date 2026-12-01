@@ -9,7 +9,6 @@ on:
       - main
     paths:
       - 'apps/web/**'
-      - 'content/**'
       - 'scripts/deploy-cloud-run.sh'
       - '.github/workflows/cloud-run-cd.yml'
 

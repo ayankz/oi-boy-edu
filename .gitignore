@@ -44,3 +44,6 @@ coverage/
 # IDE
 .idea/
 .vscode/
+
+# Local educational content
+/content/
