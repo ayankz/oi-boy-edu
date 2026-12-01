@@ -16,6 +16,7 @@ VMS := $(WP_VM) $(MYSQL_VM) $(N8N_VM)
 
 PUBLIC_IP := 136.82.219.84
 WP_PRIVATE_IP := 10.10.1.2
+N8N_URL := http://127.0.0.1:5678
 
 ANSIBLE_DIR := ansible
 TF_DIR := infrastructure/environments/dev
@@ -92,6 +93,9 @@ help:
 	@echo "  make web-push TAG=v4"
 	@echo "  make registry-auth"
 	@echo "  make cloud-run-status"
+	@echo ""
+	@echo "Content:"
+	@echo "  make import-lesson FILE=path/to/lesson.json"
 
 # ==========================================
 # Google Cloud
@@ -346,3 +350,28 @@ cloud-run-status:
 	gcloud run services describe oi-boy-web \
 		--region=$(REGION) \
 		--project=$(PROJECT)
+
+# ==========================================
+# Content Management
+# ==========================================
+
+.PHONY: import-lesson
+
+import-lesson:
+	@test -n "$(FILE)" || (echo "Usage: make import-lesson FILE=path/to/lesson.json"; exit 1)
+	@test -f "$(FILE)" || (echo "File not found: $(FILE)"; exit 1)
+	cd $(WEB_DIR) && \
+		npx --no-install tsx scripts/validate-lesson.ts "$(abspath $(FILE))"
+	@TOKEN=$$(security find-generic-password \
+		-a "$$USER" \
+		-s "oi-boy-n8n-import" \
+		-w) && \
+		test -n "$$TOKEN" && \
+		curl --fail-with-body \
+			--max-time 60 \
+			-X POST \
+			-H "Content-Type: application/json" \
+			-H "X-Oi-Boy-Token: $$TOKEN" \
+			--data-binary @"$(FILE)" \
+			$(N8N_URL)/webhook/import-lesson
+	@echo ""

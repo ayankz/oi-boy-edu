@@ -22,3 +22,27 @@ export const LessonContentSchema = z.object({
 export type LessonContent = z.infer<
     typeof LessonContentSchema
 >;
+
+export const LessonImportSchema = LessonContentSchema.extend({
+    course: z.object({
+        slug: z.string().min(1),
+    }),
+
+    module: z.object({
+        slug: z.string().min(1),
+    }),
+
+    lesson: z.object({
+        title: z.string().min(1),
+        slug: z.string().min(1),
+        order: z.number().int().positive(),
+        explanation: z.string().min(1),
+        youtubeVideoId: z.string()
+            .regex(/^[a-zA-Z0-9_-]{11}$/)
+            .optional(),
+    }),
+});
+
+export type LessonImport = z.infer<
+    typeof LessonImportSchema
+>;
