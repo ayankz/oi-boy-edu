@@ -7,15 +7,15 @@ resource "google_cloud_run_v2_service" "main" {
   ingress              = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
   invoker_iam_disabled = true
 
- lifecycle {
-  ignore_changes = [
-    client,
-    client_version,
-    template[0].revision,
-    template[0].containers[0].image,
-    traffic
-  ]
-}
+  lifecycle {
+    ignore_changes = [
+      client,
+      client_version,
+      template[0].revision,
+      template[0].containers[0].image,
+      traffic
+    ]
+  }
 
   template {
     service_account = var.service_account_email

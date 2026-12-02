@@ -47,3 +47,9 @@ coverage/
 
 # Local educational content
 /content/
+
+# Terraform generated plans
+*.tfplan
+tfplan
+tfplan.*
+graph.svg
