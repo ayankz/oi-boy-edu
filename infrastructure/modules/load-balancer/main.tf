@@ -53,36 +53,29 @@ resource "google_compute_url_map" "main" {
   default_service = google_compute_backend_service.cloud_run.id
 
   host_rule {
-    hosts        = ["*"]
-    path_matcher = "main-routing"
+    hosts        = [var.domains[0]]
+    path_matcher = "nextjs"
+  }
+
+  host_rule {
+    hosts        = [var.domains[1]]
+    path_matcher = "wordpress"
   }
 
   path_matcher {
-    name = "main-routing"
-
+    name            = "nextjs"
     default_service = google_compute_backend_service.cloud_run.id
+  }
 
-    path_rule {
-      paths = [
-        "/wp-admin",
-        "/wp-admin/*",
-        "/wp-json",
-        "/wp-json/*",
-        "/wp-content/*",
-        "/wp-includes/*",
-        "/wp-login.php",
-        "/wp-cron.php",
-        "/healthz"
-      ]
-
-      service = google_compute_backend_service.backend.id
-    }
+  path_matcher {
+    name            = "wordpress"
+    default_service = google_compute_backend_service.backend.id
   }
 }
 resource "google_compute_target_http_proxy" "main" {
   project = var.project_id
   name    = "${var.name}-http-proxy"
-  url_map = google_compute_url_map.main.id
+  url_map = google_compute_url_map.http_redirect.id
 }
 resource "google_compute_global_address" "main" {
   project      = var.project_id
@@ -124,5 +117,43 @@ resource "google_compute_backend_service" "cloud_run" {
   log_config {
     enable      = true
     sample_rate = 1.0
+  }
+}
+resource "google_compute_managed_ssl_certificate" "main" {
+  project = var.project_id
+  name    = "${var.name}-ssl"
+
+  managed {
+    domains = var.domains
+  }
+}
+resource "google_compute_target_https_proxy" "main" {
+  project = var.project_id
+  name    = "${var.name}-https-proxy"
+
+  url_map = google_compute_url_map.main.id
+
+  ssl_certificates = [
+    google_compute_managed_ssl_certificate.main.id
+  ]
+}
+resource "google_compute_global_forwarding_rule" "https" {
+  project               = var.project_id
+  name                  = "${var.name}-https"
+  ip_address            = google_compute_global_address.main.address
+  target                = google_compute_target_https_proxy.main.id
+  port_range            = "443"
+  ip_protocol           = "TCP"
+  load_balancing_scheme = "EXTERNAL_MANAGED"
+  network_tier          = "PREMIUM"
+}
+resource "google_compute_url_map" "http_redirect" {
+  project = var.project_id
+  name    = "${var.name}-http-redirect"
+
+  default_url_redirect {
+    https_redirect         = true
+    strip_query            = false
+    redirect_response_code = "MOVED_PERMANENTLY_DEFAULT"
   }
 }

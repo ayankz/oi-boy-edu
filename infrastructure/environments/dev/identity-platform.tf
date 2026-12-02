@@ -5,7 +5,8 @@ resource "google_identity_platform_config" "auth" {
     "localhost",
     "${var.project_id}.firebaseapp.com",
     "${var.project_id}.web.app",
-    trimprefix(module.cloud_run.service_uri, "https://")
+    trimprefix(module.cloud_run.service_uri, "https://"),
+    "oi-boy.ayan-dev.online"
   ]
   depends_on = [
     google_project_service.identitytoolkit
