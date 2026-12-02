@@ -17,6 +17,7 @@ suffix="cd-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 revision="$CLOUD_RUN_SERVICE-$suffix"
 
 service=$(gcloud run services describe "$CLOUD_RUN_SERVICE" "${target[@]}" --format=json)
+trusted_origin=$(jq -er '.status.url | select(test("^https://[a-zA-Z0-9.-]+$"))' <<< "$service")
 previous_traffic=$(jq -er '
   .status as $status
   | [$status.traffic[] | select(.percent > 0)
@@ -43,6 +44,7 @@ check_health() {
 check_health
 
 gcloud run deploy "$CLOUD_RUN_SERVICE" "${target[@]}" \
+  --update-env-vars "AUTH_TRUSTED_ORIGIN=$trusted_origin" \
   --image "$DEPLOY_IMAGE" --revision-suffix "$suffix" --no-traffic --deploy-health-check
 
 update_traffic() {

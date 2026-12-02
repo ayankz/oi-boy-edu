@@ -8,6 +8,8 @@
 tfplan
 crash.log
 crash.*.log
+tfplan.*
+graph.svg
 
 # Secrets
 .env
@@ -48,8 +50,3 @@ coverage/
 # Local educational content
 /content/
 
-# Terraform generated plans
-*.tfplan
-tfplan
-tfplan.*
-graph.svg
