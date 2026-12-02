@@ -81,6 +81,11 @@ module "load_balancer" {
   ]
 
   backend_port = 80
+
+  domains = [
+    "oi-boy.ayan-dev.online",
+    "cms.ayan-dev.online"
+  ]
 }
 module "artifact_registry" {
   source = "../../modules/artifact-registry"
@@ -105,7 +110,8 @@ module "cloud_run" {
   network_tags = ["cloud-run-web"]
 
   environment_variables = {
-    WORDPRESS_API_URL = "http://${module.wordpress.private_ip}"
+    WORDPRESS_API_URL   = "http://${module.wordpress.private_ip}"
+    AUTH_TRUSTED_ORIGIN = "https://oi-boy.ayan-dev.online"
   }
 }
 module "n8n" {

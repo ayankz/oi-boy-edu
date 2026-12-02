@@ -44,8 +44,10 @@ check_health() {
 check_health
 
 gcloud run deploy "$CLOUD_RUN_SERVICE" "${target[@]}" \
-  --update-env-vars "AUTH_TRUSTED_ORIGIN=$trusted_origin" \
-  --image "$DEPLOY_IMAGE" --revision-suffix "$suffix" --no-traffic --deploy-health-check
+  --image "$DEPLOY_IMAGE" \
+  --revision-suffix "$suffix" \
+  --no-traffic \
+  --deploy-health-check
 
 update_traffic() {
   gcloud run services update-traffic "$CLOUD_RUN_SERVICE" "${target[@]}" --to-revisions "$1"

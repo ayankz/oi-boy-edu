@@ -31,3 +31,8 @@ variable "region" {
 variable "cloud_run_service_name" {
   type = string
 }
+
+variable "domains" {
+  description = "Domains for the managed SSL certificate"
+  type        = list(string)
+}
