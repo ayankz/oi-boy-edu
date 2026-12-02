@@ -1,4 +1,10 @@
-export default function Home() {
+import LogoutButtons from "./logout-buttons";
+import { requirePageSession } from "@/lib/firebase/session";
+
+export const runtime = "nodejs";
+
+export default async function Home() {
+  await requirePageSession();
   return (
     <main className="min-h-screen flex flex-col items-center justify-center gap-4">
       <h1 className="text-5xl font-bold">
@@ -16,6 +22,7 @@ export default function Home() {
       <p className="text-gray-500">
         Environment: Development | Version: 0.1.0
       </p>
+      <LogoutButtons />
     </main>
   );
 }

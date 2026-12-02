@@ -20,6 +20,16 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Local Firebase configuration
+
+From `apps/web`, copy `.env.example` to `.env.local`. In the Firebase console for `oi-boy-dev`, open **Project settings → General → Your apps** and copy the registered web app's `apiKey` into `NEXT_PUBLIC_FIREBASE_API_KEY`. The template already sets the auth domain and project ID. Next.js embeds public Firebase settings at build time. Restart the development server after editing `.env.local`.
+
+Set the server variable `AUTH_TRUSTED_ORIGIN` to the exact browser origin, including the scheme and any port, without a trailing slash. The template uses `http://localhost:3000`. Production session cookies require HTTPS.
+
+For local calls to the Admin SDK, sign in with an account that has access to `oi-boy-dev` using `gcloud auth application-default login`. The Admin SDK uses Application Default Credentials and takes its project ID from `NEXT_PUBLIC_FIREBASE_PROJECT_ID`. Firebase Authentication operations with local user credentials have [additional OAuth requirements](https://firebase.google.com/docs/admin/setup#testing_with_gcloud_end_user_credentials).
+
+Import `getFirebaseClientApp()` from `@/lib/firebase/client` in client code and `getFirebaseAdminApp()` from `@/lib/firebase/admin` in Node.js server code. The getters initialize their respective default apps on first use, so the existing app and checks can run without Firebase configuration.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

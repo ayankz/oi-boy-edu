@@ -340,6 +340,9 @@ registry-auth:
 web-build:
 	docker build \
 		--platform linux/amd64 \
+		--build-arg NEXT_PUBLIC_FIREBASE_API_KEY \
+		--build-arg NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN \
+		--build-arg NEXT_PUBLIC_FIREBASE_PROJECT_ID \
 		-t $(REGISTRY)/web:$(TAG) \
 		$(WEB_DIR)
 
