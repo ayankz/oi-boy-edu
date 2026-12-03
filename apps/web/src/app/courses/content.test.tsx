@@ -79,6 +79,10 @@ const pageProps = { params: Promise.resolve(params), searchParams: Promise.resol
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(requirePageSession).mockResolvedValue({
+    uid: "learner", name: "Learner", aud: "test", auth_time: 0, exp: 1, iat: 0, iss: "test", sub: "learner",
+    firebase: { identities: {}, sign_in_provider: "google.com" },
+  });
   vi.mocked(getUserProgress).mockResolvedValue([]);
   vi.mocked(getLessonProgress).mockResolvedValue(null);
   vi.mocked(getModules).mockResolvedValue([courseModule]);

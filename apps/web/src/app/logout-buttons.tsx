@@ -1,5 +1,6 @@
 "use client";
 
+import { OiButton } from "../components/ui";
 import { useEffect, useState } from "react";
 
 export default function LogoutButtons() {
@@ -47,9 +48,9 @@ export default function LogoutButtons() {
 
   return (
     <div className="text-center">
-      <div className="flex gap-3">
-        <button className="rounded border px-3 py-2" disabled={pending} onClick={() => logout("logout")}>Logout</button>
-        <button className="rounded border px-3 py-2" disabled={pending} onClick={() => logout("logout-all")}>Logout All Devices</button>
+      <div className="flex flex-col gap-2">
+        <OiButton variant="secondary" disabled={pending} onClick={() => logout("logout")}>Logout</OiButton>
+        <OiButton variant="secondary" disabled={pending} onClick={() => logout("logout-all")}>Logout All Devices</OiButton>
       </div>
       <p role="status">{pending ? "Logging out…" : message}</p>
     </div>

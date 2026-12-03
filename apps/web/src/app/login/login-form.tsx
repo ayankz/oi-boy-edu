@@ -1,5 +1,6 @@
 "use client";
 
+import { OiButton } from "../../components/ui";
 import { useState } from "react";
 import { signInErrorMessage, signInWithGoogle } from "@/lib/firebase/google-sign-in";
 
@@ -22,10 +23,9 @@ export default function LoginForm() {
   return (
     <main className="mx-auto max-w-md px-6 py-20">
       <h1 className="mb-6 text-3xl font-semibold">Sign in</h1>
-      <button type="button" onClick={handleSignIn} disabled={loading}
-        className="rounded-md border px-4 py-2 font-medium disabled:opacity-60">
+      <OiButton variant="google" onClick={handleSignIn} disabled={loading}>
         {loading ? "Signing in…" : "Continue with Google"}
-      </button>
+      </OiButton>
       <p role="status" className="mt-3">{message}</p>
     </main>
   );
