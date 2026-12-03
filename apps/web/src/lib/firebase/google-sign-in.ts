@@ -1,11 +1,25 @@
-import { browserPopupRedirectResolver, GoogleAuthProvider, initializeAuth, inMemoryPersistence, signOut, signInWithPopup } from "firebase/auth";
+import { browserPopupRedirectResolver, GoogleAuthProvider, initializeAuth, inMemoryPersistence, signOut, signInWithEmailAndPassword, signInWithPopup, type Auth, type User } from "firebase/auth";
 import { getFirebaseClientApp } from "./client";
 
-export async function signInWithGoogle() {
-  const auth = initializeAuth(getFirebaseClientApp(), {
+function getClientAuth() {
+  return initializeAuth(getFirebaseClientApp(), {
     persistence: inMemoryPersistence,
   });
+}
+
+export async function signInWithEmail(email: string, password: string) {
+  const auth = getClientAuth();
+  const { user } = await signInWithEmailAndPassword(auth, email, password);
+  return createSession(auth, user);
+}
+
+export async function signInWithGoogle() {
+  const auth = getClientAuth();
   const { user } = await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver);
+  return createSession(auth, user);
+}
+
+async function createSession(auth: Auth, user: User) {
   try {
     const idToken = await user.getIdToken();
     const response = await fetch("/api/auth/session", {

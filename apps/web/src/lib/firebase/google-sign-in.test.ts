@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { browserPopupRedirectResolver, GoogleAuthProvider, initializeAuth, inMemoryPersistence, signOut, signInWithPopup } from "firebase/auth";
-import { signInErrorMessage, signInWithGoogle } from "./google-sign-in";
+import { browserPopupRedirectResolver, GoogleAuthProvider, initializeAuth, inMemoryPersistence, signOut, signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
+import { signInErrorMessage, signInWithEmail, signInWithGoogle } from "./google-sign-in";
 
 vi.mock("./client", () => ({ getFirebaseClientApp: () => ({ name: "test" }) }));
 vi.mock("firebase/auth", () => ({
@@ -9,6 +9,7 @@ vi.mock("firebase/auth", () => ({
   initializeAuth: vi.fn(() => ({ name: "auth" })),
   inMemoryPersistence: {},
   signInWithPopup: vi.fn(),
+  signInWithEmailAndPassword: vi.fn(),
   signOut: vi.fn(),
 }));
 
@@ -40,4 +41,20 @@ describe("Google sign-in", () => {
   it("keeps unexpected error details out of the UI", () => {
     expect(signInErrorMessage(new Error("internal details"))).toBe("Google sign-in failed. Please try again.");
   });
+});
+
+it("exchanges the email sign-in token for a server session", async () => {
+  const post = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubGlobal("fetch", post);
+  try {
+    const user = { getIdToken: async () => "email-token", email: "alex@example.com", uid: "123" };
+    vi.mocked(signInWithEmailAndPassword).mockResolvedValueOnce({ user } as unknown as Awaited<ReturnType<typeof signInWithEmailAndPassword>>);
+    await signInWithEmail(user.email, "test-password");
+    expect(signInWithEmailAndPassword).toHaveBeenCalledWith({ name: "auth" }, user.email, "test-password");
+    expect(post).toHaveBeenCalledWith("/api/auth/session", expect.objectContaining({
+      body: JSON.stringify({ idToken: "email-token" }),
+    }));
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
