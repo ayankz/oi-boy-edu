@@ -1,5 +1,9 @@
+import { requirePageSession } from "@/lib/firebase/session";
+import { ApplicationShell } from "../../components/application-shell";
+
 export const runtime = "nodejs";
 
-export default function CoursesLayout({ children }: LayoutProps<"/courses">) {
-  return <main className="mx-auto w-full max-w-3xl space-y-4 p-4">{children}</main>;
+export default async function CoursesLayout({ children }: LayoutProps<"/courses">) {
+  const session = await requirePageSession();
+  return <ApplicationShell section="Courses" userLabel={session.name || session.email || "Account"}>{children}</ApplicationShell>;
 }

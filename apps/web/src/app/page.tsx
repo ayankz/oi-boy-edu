@@ -1,5 +1,5 @@
 import Link from "next/link";
-import LogoutButtons from "./logout-buttons";
+import { ApplicationShell } from "../components/application-shell";
 import { requirePageSession } from "@/lib/firebase/session";
 
 import { getUserProgress } from "@/lib/firebase/lesson-progress";
@@ -33,10 +33,10 @@ async function startedCourses() {
 export const runtime = "nodejs";
 
 export default async function Home() {
-  await requirePageSession();
+  const session = await requirePageSession();
   const started = await startedCourses().catch(() => null);
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-4">
+    <ApplicationShell section="Dashboard" userLabel={session.name || session.email || "Account"}>
       <h1 className="text-5xl font-bold">Oi-Boy</h1>
       <Link className="underline" href="/courses">Browse courses</Link>
       <section aria-label="Started courses">
@@ -51,7 +51,6 @@ export default async function Home() {
             </li>
           ))}</ul>}
       </section>
-      <LogoutButtons />
-    </main>
+    </ApplicationShell>
   );
 }
