@@ -1,0 +1,220 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Timestamp } from "firebase-admin/firestore";
+import Home from "../page";
+import * as exercises from "./lesson-exercises";
+import { refresh } from "next/cache";
+import { completeLessonWithoutQuiz, getLessonProgress, getUserProgress, startLesson, submitQuizAnswers, type LessonProgress } from "@/lib/firebase/lesson-progress";
+import { requirePageSession } from "@/lib/firebase/session";
+import {
+  getCourseBySlug,
+  getCourses,
+  getModules,
+  getLessons,
+  getLessonBySlug,
+  getLessonsByModuleId,
+  getModulesByCourseId,
+  type Lesson,
+} from "@/lib/wordpress/client";
+import LessonPage from "./[courseSlug]/[moduleSlug]/[lessonSlug]/page";
+import ModulePage from "./[courseSlug]/[moduleSlug]/page";
+import CoursePage from "./[courseSlug]/page";
+import CoursesPage from "./page";
+
+vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+vi.mock("./lesson-exercises", { spy: true });
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/firebase/lesson-progress", () => ({
+  startLesson: vi.fn(), getLessonProgress: vi.fn(), getUserProgress: vi.fn(),
+  submitQuizAnswers: vi.fn(), completeLessonWithoutQuiz: vi.fn(),
+}));
+vi.mock("@/lib/firebase/session", () => ({ requirePageSession: vi.fn() }));
+vi.mock("@/lib/wordpress/client", () => ({
+  getCourseBySlug: vi.fn(),
+  getCourses: vi.fn(),
+  getModules: vi.fn(),
+  getLessons: vi.fn(),
+  getLessonBySlug: vi.fn(),
+  getLessonsByModuleId: vi.fn(),
+  getModulesByCourseId: vi.fn(),
+}));
+vi.mock("@/lib/wordpress/course-content", () => import("../../lib/wordpress/course-content"));
+vi.mock("../../lib/wordpress/client", () => import("@/lib/wordpress/client"));
+vi.mock("next/navigation", () => ({
+  notFound: () => { throw new Error("Not found"); },
+}));
+
+const course = { id: 13, slug: "beginner", title: "Beginner Grammar", descriptionHtml: "" };
+const courseModule = {
+  id: 19,
+  slug: "present",
+  title: "Present",
+  descriptionHtml: "",
+  courseId: course.id,
+  order: 1,
+};
+const lesson: Lesson = {
+  id: 31,
+  slug: "am-is-are",
+  title: "Unit 1 &#8211; am / is / are",
+  explanationHtml: '<p>Use <strong>am</strong> with <em>I</em>.</p><iframe title="Unapproved media"></iframe>',
+  moduleId: courseModule.id,
+  order: 1,
+  schemaVersion: 1,
+  youtubeVideoId: "zPd-ZDIQFBg",
+  practice: [],
+  quiz: [],
+};
+const time = Timestamp.fromMillis(100);
+const saved: LessonProgress = {
+  courseId: course.id, moduleId: courseModule.id, lessonId: lesson.id, status: "completed",
+  quizScore: 80, startedAt: time, updatedAt: time, completedAt: time,
+};
+const params = {
+  courseSlug: course.slug,
+  moduleSlug: courseModule.slug,
+  lessonSlug: lesson.slug,
+};
+const pageProps = { params: Promise.resolve(params), searchParams: Promise.resolve({}) };
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(getUserProgress).mockResolvedValue([]);
+  vi.mocked(getLessonProgress).mockResolvedValue(null);
+  vi.mocked(getModules).mockResolvedValue([courseModule]);
+  vi.mocked(getLessons).mockResolvedValue([lesson]);
+  vi.mocked(getCourses).mockResolvedValue([course]);
+  vi.mocked(getCourseBySlug).mockResolvedValue(course);
+  vi.mocked(getModulesByCourseId).mockResolvedValue([courseModule]);
+  vi.mocked(getLessonsByModuleId).mockResolvedValue([lesson]);
+  vi.mocked(getLessonBySlug).mockResolvedValue(lesson);
+});
+
+describe("course content routes", () => {
+  it("links published courses through modules to lesson content", async () => {
+    const catalog = renderToStaticMarkup(await CoursesPage());
+    expect(catalog).toContain('href="/courses/beginner"');
+
+    const coursePage = renderToStaticMarkup(await CoursePage(pageProps));
+    expect(coursePage).toContain('href="/courses/beginner/present"');
+    expect(getModulesByCourseId).toHaveBeenCalledWith(course.id);
+
+    const modulePage = renderToStaticMarkup(await ModulePage(pageProps));
+    expect(modulePage).toContain('href="/courses/beginner/present/am-is-are"');
+    expect(getLessonsByModuleId).toHaveBeenCalledWith(courseModule.id);
+
+    const lessonPage = renderToStaticMarkup(await LessonPage(pageProps));
+    expect(startLesson).not.toHaveBeenCalled();
+    expect(lessonPage).toContain('<strong>am</strong>');
+    expect(lessonPage).toContain('href="/courses/beginner/present"');
+    expect(lessonPage).toContain("youtube-nocookie.com/embed/zPd-ZDIQFBg");
+    expect(lessonPage).not.toContain("Unapproved media");
+  });
+
+  it("stops before fetching WordPress when the session guard rejects the request", async () => {
+    vi.mocked(requirePageSession).mockRejectedValue(new Error("Session required"));
+
+    await expect(CoursesPage()).rejects.toThrow("Session required");
+    await expect(CoursePage(pageProps)).rejects.toThrow("Session required");
+    await expect(ModulePage(pageProps)).rejects.toThrow("Session required");
+    await expect(LessonPage(pageProps)).rejects.toThrow("Session required");
+    expect(getCourses).not.toHaveBeenCalled();
+    expect(getCourseBySlug).not.toHaveBeenCalled();
+  });
+
+  it("shows an empty result without treating it as an upstream failure", async () => {
+    vi.mocked(getLessonsByModuleId).mockResolvedValue([]);
+    const html = renderToStaticMarkup(await ModulePage(pageProps));
+    expect(html).toContain("No lessons are published for this module yet.");
+  });
+
+  it("rejects modules and lessons outside the selected parent", async () => {
+    await expect(ModulePage({ ...pageProps, params: Promise.resolve({ ...params, moduleSlug: "another-module" }) }))
+      .rejects.toThrow("Not found");
+
+    vi.mocked(getLessonBySlug).mockResolvedValue({ ...lesson, moduleId: 99 });
+    await expect(LessonPage(pageProps)).rejects.toThrow("Not found");
+  });
+
+  it("renders the lesson without a video when WordPress has no video ID", async () => {
+    vi.mocked(getLessonBySlug).mockResolvedValue({ ...lesson, youtubeVideoId: undefined });
+    const html = renderToStaticMarkup(await LessonPage(pageProps));
+    expect(html).toContain("<strong>am</strong>");
+    expect(html).not.toContain("<iframe");
+  });
+});
+
+describe("published learning progress", () => {
+  it("shows saved results on a fresh lesson render and offers manual completion only when eligible", async () => {
+    const renderLesson = async () => renderToStaticMarkup(await LessonPage(pageProps));
+    expect(await renderLesson()).toContain("Mark lesson complete");
+    vi.mocked(getLessonProgress).mockResolvedValue(saved);
+    const html = await renderLesson();
+    expect(html).toContain("Completed");
+    expect(html).toContain("Saved quiz score: 80%");
+    expect(html).not.toContain("Mark lesson complete");
+    expect(startLesson).not.toHaveBeenCalled();
+    expect(getLessonProgress).toHaveBeenCalledWith(lesson.id);
+  });
+
+  it("binds quiz and manual completion controls to authenticated server mutations", async () => {
+    renderToStaticMarkup(await LessonPage(pageProps));
+    const manual = vi.mocked(exercises.LessonExercises).mock.lastCall![0];
+    await manual.completeAction!();
+    expect(completeLessonWithoutQuiz).toHaveBeenCalledWith(params);
+
+    vi.mocked(getLessonBySlug).mockResolvedValue({ ...lesson, quiz: [{
+      type: "single_choice", id: "one", question: "Choose", instruction: "Select one",
+      options: ["is", "are"], correctAnswer: "is", explanation: "Singular", level: "A1",
+    }] });
+    const html = renderToStaticMarkup(await LessonPage(pageProps));
+    expect(html).not.toContain("Mark lesson complete");
+    const quiz = vi.mocked(exercises.LessonExercises).mock.lastCall![0];
+    vi.mocked(submitQuizAnswers).mockResolvedValue(100);
+    expect(await quiz.submitAction(["is"])).toBe(100);
+    expect(submitQuizAnswers).toHaveBeenCalledWith(params, ["is"]);
+    expect(refresh).toHaveBeenCalledTimes(2);
+
+    vi.mocked(submitQuizAnswers).mockRejectedValue(new Error("unavailable"));
+    await expect(quiz.submitAction(["is"])).rejects.toThrow("unavailable");
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts published lessons and displays all three statuses", async () => {
+    const lessons = [lesson, { ...lesson, id: 32 }, { ...lesson, id: 33 }];
+    vi.mocked(getLessons).mockResolvedValue(lessons);
+    vi.mocked(getLessonsByModuleId).mockResolvedValue(lessons);
+    vi.mocked(getUserProgress).mockResolvedValue([
+      saved, { ...saved, lessonId: 32, status: "in_progress" }, { ...saved, lessonId: 999 },
+    ]);
+    const moduleHtml = renderToStaticMarkup(await ModulePage(pageProps));
+    expect(moduleHtml).toContain("1 of 3 lessons completed");
+    for (const status of ["Not started", "In progress", "Completed"]) expect(moduleHtml).toContain(status);
+    expect(renderToStaticMarkup(await CoursePage(pageProps))).toContain("1 of 3 lessons completed");
+    expect(getUserProgress).toHaveBeenCalledWith([31, 32, 33]);
+  });
+
+  it("resumes an in-progress lesson first, then the next unstarted published lesson", async () => {
+    const next = { ...lesson, id: 32, slug: "next" };
+    const active = { ...lesson, id: 33, slug: "active" };
+    vi.mocked(getLessons).mockResolvedValue([lesson, next, active]);
+    vi.mocked(getUserProgress).mockResolvedValue([saved, { ...saved, lessonId: 33, status: "in_progress" }]);
+    const home = async () => renderToStaticMarkup(await Home());
+    expect(await home()).toContain('href="/courses/beginner/present/active"');
+    vi.mocked(getUserProgress).mockResolvedValue([saved]);
+    expect(await home()).toContain('href="/courses/beginner/present/next"');
+    vi.mocked(getLessons).mockResolvedValue([lesson]);
+    expect(await home()).not.toContain("Continue learning");
+    vi.mocked(getLessons).mockResolvedValue([]);
+    expect(await home()).toContain("haven’t started");
+  });
+
+  it("keeps content and navigation available on Firestore read failures", async () => {
+    vi.mocked(getUserProgress).mockRejectedValue(new Error("unavailable"));
+    vi.mocked(getLessonProgress).mockRejectedValue(new Error("unavailable"));
+    for (const page of [Home(), CoursePage(pageProps), ModulePage(pageProps), LessonPage(pageProps)]) {
+      expect(renderToStaticMarkup(await page)).toContain("Progress unavailable");
+    }
+    expect(startLesson).not.toHaveBeenCalled();
+  });
+});
