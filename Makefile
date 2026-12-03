@@ -7,7 +7,8 @@
 PROJECT := oi-boy-dev
 REGION := australia-southeast1
 ZONE := australia-southeast1-a
-
+WEB_URL := https://oi-boy.ayan-dev.online
+CMS_URL := https://cms.ayan-dev.online
 WP_VM := oi-boy-wordpress
 MYSQL_VM := oi-boy-mysql
 N8N_VM := oi-boy-n8n
@@ -40,6 +41,10 @@ help:
 	@echo "  make start-vms"
 	@echo "  make stop-vms"
 	@echo "  make firewall"
+	@echo "  make start-cms"
+	@echo "  make stop-cms"
+	@echo "  make start-n8n"
+	@echo "  make stop-n8n"
 	@echo ""
 	@echo "SSH:"
 	@echo "  make ssh-wordpress"
@@ -96,12 +101,12 @@ help:
 	@echo ""
 	@echo "Content:"
 	@echo "  make import-lesson FILE=path/to/lesson.json"
-
 # ==========================================
 # Google Cloud
 # ==========================================
 
 .PHONY: account status start-vms stop-vms firewall
+.PHONY: start-cms stop-cms start-n8n stop-n8n
 
 account:
 	gcloud auth list
@@ -123,6 +128,26 @@ stop-vms:
 
 firewall:
 	gcloud compute firewall-rules list \
+		--project=$(PROJECT)
+
+start-cms:
+	gcloud compute instances start $(MYSQL_VM) $(WP_VM) \
+		--zone=$(ZONE) \
+		--project=$(PROJECT)
+
+stop-cms:
+	gcloud compute instances stop $(MYSQL_VM) $(WP_VM) \
+		--zone=$(ZONE) \
+		--project=$(PROJECT)
+
+start-n8n:
+	gcloud compute instances start $(N8N_VM) \
+		--zone=$(ZONE) \
+		--project=$(PROJECT)
+
+stop-n8n:
+	gcloud compute instances stop $(N8N_VM) \
+		--zone=$(ZONE) \
 		--project=$(PROJECT)
 
 # ==========================================
@@ -282,25 +307,24 @@ mysql-shell:
 health: health-web health-wordpress health-tls health-n8n
 
 health-web:
-	curl -fsS --max-time 30 \
-		http://$(PUBLIC_IP)/api/health
+	curl --fail-with-body -sS --max-time 30 \
+		$(WEB_URL)/api/health
 	@echo ""
 
 health-wordpress:
-	curl -fsS --max-time 30 \
-		http://$(PUBLIC_IP)/api/health/wordpress
+	curl --fail-with-body -sS --max-time 30 \
+		$(WEB_URL)/api/health/wordpress
 	@echo ""
 
 health-tls:
 	cd $(ANSIBLE_DIR) && \
 		ansible n8n -b -m command \
-		-a "curl -fsS --max-time 15 --cacert /opt/n8n/tls/ca.crt -I https://$(WP_PRIVATE_IP)/wp-json/wp/v2/posts"
+		-a "curl --fail-with-body -sS --max-time 15 --cacert /opt/n8n/tls/ca.crt -I https://$(WP_PRIVATE_IP)/wp-json/wp/v2/posts"
 
 health-n8n:
 	cd $(ANSIBLE_DIR) && \
 		ansible n8n -b -m command \
-		-a "curl -fsS --max-time 15 http://127.0.0.1:5678/healthz"
-
+		-a "curl --fail-with-body -sS --max-time 15 http://127.0.0.1:5678/healthz"
 # ==========================================
 # Ansible Vault
 # ==========================================
