@@ -1,3 +1,4 @@
+import "./login.css";
 import Image from "next/image";
 import Link from "next/link";
 import { PaperCard } from "../../components/ui";
@@ -10,49 +11,107 @@ export const runtime = "nodejs";
 export default async function LoginPage() {
   if (await getSession()) redirect("/");
   return (
-    <div className="paper-speckle relative flex min-h-screen flex-col lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto]">
-      <div aria-hidden="true" className="charcoal-speckle absolute inset-y-0 left-0 hidden w-1/2 bg-inverse-surface lg:block">
-        <svg className="absolute right-0 h-full w-8 text-background" viewBox="0 0 32 1024" preserveAspectRatio="none">
-          <path d="M32 0L18 92L26 188L12 290L24 398L14 510L26 620L10 740L24 860L16 960L32 1024V0Z" fill="currentColor" />
+    <div className="login-screen min-h-screen flex flex-col bg-background lg:grid lg:grid-cols-12">
+      <aside className="hidden lg:flex col-span-6 min-h-screen bg-light-inverse-surface text-light-inverse-on-surface charcoal-speckle p-gutter-xl flex-col justify-between relative overflow-hidden border-r border-charcoal-soft">
+        <svg className="absolute top-0 right-0 h-full w-8 pointer-events-none opacity-90" viewBox="0 0 32 1024" fill="none" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M32 0L18 92L26 188L12 290L24 398L14 510L26 620L10 740L24 860L16 960L32 1024V0Z" fill="#F4EFEA"></path>
         </svg>
-      </div>
-      <header className="on-charcoal relative flex items-center justify-between px-4 pt-4 text-inverse-on-surface max-lg:charcoal-speckle max-lg:bg-inverse-surface md:px-6 md:py-4 lg:col-start-1 lg:px-8 lg:pt-8 lg:pr-14">
-        <Link href="/" className="flex min-h-11 items-center gap-2 font-headline text-headline-sm lg:flex-col lg:items-start lg:gap-0 lg:text-headline-md lg:leading-none">
-          <svg aria-hidden="true" viewBox="0 0 34 22" className="w-6 text-brand-orange lg:ml-6 lg:w-[34px]">
-            <path d="M3 18L6 5L14 12L18 3L23 12L30 6L28 19H3Z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <div className="relative z-10 flex items-center justify-between pr-6">
+          <Link href="/" className="flex flex-col items-start gap-1">
+            <svg width="34" height="22" viewBox="0 0 34 22" fill="none" aria-hidden="true" className="ml-6 -mb-1">
+              <path d="M3 18L6 5L14 12L18 3L23 12L30 6L28 19H3Z" stroke="#E27122" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"></path>
+            </svg>
+            <span className="font-headline text-headline-md text-light-inverse-on-surface leading-none">
+              Oi-Boy<br />Academy
+            </span>
+          </Link>
+          <span className="font-label text-label-md px-3 py-1 rounded-default border border-light-outline text-light-surface-dim">
+            Independent Studio
+          </span>
+        </div>
+        <div className="relative z-10 my-auto py-gutter-lg pr-6 flex flex-col gap-gutter-md">
+          <div className="relative rounded-lg overflow-hidden border border-charcoal-soft bg-paper-warm max-w-md mx-auto w-full">
+            <Image loading="eager" decoding="sync" unoptimized src="/studio-mural-kz.jpg" width={1024} height={1024} alt="Urban street art collage illustration of a modern Kazakh woman with a braid" className="w-full h-96 object-cover block" />
+          </div>
+          <div className="max-w-md mx-auto w-full flex flex-col gap-2">
+            <h2 className="font-headline text-headline-lg text-light-inverse-on-surface leading-tight">
+              Learn. <span className="text-brand-orange">Grow.</span> Create.
+            </h2>
+            <p className="font-body text-body-md text-light-surface-dim text-pretty">
+              An expressive learning space built for curious minds—pick up right where you left off.
+            </p>
+          </div>
+        </div>
+        <div className="relative z-10 pr-6 flex items-center justify-between border-t border-charcoal-soft pt-gutter-md">
+          <span className="font-label text-label-md text-light-surface-dim">
+            Creative Learning Platform
+          </span>
+          <svg width="26" height="18" viewBox="0 0 34 22" fill="none" aria-hidden="true">
+            <path d="M3 18L6 5L14 12L18 3L23 12L30 6L28 19H3Z" stroke="#E27122" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"></path>
           </svg>
-          <span>Oi-Boy<span className="lg:block"> Academy</span></span>
-        </Link>
-        <span className="text-label-md text-brand-orange md:hidden">Studio</span>
-        <span className="hidden text-label-md text-surface-dim md:block lg:hidden">Learn. Grow. Create.</span>
-        <span className="hidden rounded border border-outline px-3 py-1 text-label-md text-surface-dim lg:block">Independent Studio</span>
-      </header>
-
-      <aside aria-label="Studio artwork" className="relative px-4 pt-3 pb-5 text-inverse-on-surface max-lg:charcoal-speckle max-lg:bg-inverse-surface md:mx-auto md:mt-auto md:grid md:w-[calc(100%-3rem)] md:max-w-[39rem] md:grid-cols-12 md:items-center md:gap-4 md:rounded-lg md:p-4 lg:col-start-1 lg:row-start-2 lg:my-auto lg:flex lg:w-full lg:max-w-none lg:flex-col lg:px-8 lg:pr-14">
-        <Image loading="eager" src="/studio-mural.jpg" width={896} height={1200} sizes="(min-width: 1024px) 448px, (min-width: 768px) 250px, 100vw" alt="Urban street art collage illustration" className="h-36 w-full rounded-lg border border-charcoal-soft object-cover md:col-span-5 md:h-40 lg:h-96 lg:max-w-md" />
-        <div className="hidden space-y-2 md:col-span-7 md:block lg:w-full lg:max-w-md">
-          <h2 className="font-headline text-headline-md lg:hidden">Creative English Studio</h2>
-          <h2 className="hidden font-headline text-headline-lg lg:block">Learn. <span className="text-brand-orange">Grow.</span> Create.</h2>
-          <p className="text-body-md text-surface-dim lg:hidden">Sign in with Google to jump back into your active courses.</p>
-          <p className="hidden text-body-md text-surface-dim lg:block">An expressive English learning space built for curious minds—pick up right where you left off.</p>
         </div>
       </aside>
-      <footer className="relative col-start-1 row-start-3 mx-8 mb-8 hidden border-t border-charcoal-soft pt-4 text-label-md text-surface-dim lg:block">Creative English Learning Platform</footer>
-
-      <main className="mx-auto w-full px-4 py-5 md:mb-auto md:max-w-2xl md:p-6 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:my-auto lg:max-w-lg lg:p-8">
-        <PaperCard className="flex flex-col gap-4 max-md:p-4 lg:gap-6 lg:p-8">
-          <div className="space-y-2">
-            <h1 className="font-headline text-display-lg-mobile md:text-headline-lg lg:text-display-lg">
+      <header className="md:hidden bg-light-inverse-surface text-light-inverse-on-surface charcoal-speckle px-4 pt-4 pb-5 flex flex-col gap-3 relative overflow-hidden">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2">
+            <svg width="24" height="16" viewBox="0 0 34 22" fill="none" aria-hidden="true">
+              <path d="M3 18L6 5L14 12L18 3L23 12L30 6L28 19H3Z" stroke="#E27122" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"></path>
+            </svg>
+            <span className="font-headline text-headline-sm text-light-inverse-on-surface">Oi-Boy Academy</span>
+          </Link>
+          <span className="font-label text-label-md text-brand-orange">Studio</span>
+        </div>
+        <div className="rounded-lg overflow-hidden border border-charcoal-soft bg-paper-warm">
+          <Image loading="eager" decoding="sync" unoptimized src="/studio-mural-kz.jpg" width={1024} height={1024} alt="Urban street art collage illustration of a modern Kazakh woman with a braid" className="w-full h-36 object-cover block" />
+        </div>
+      </header>
+      <header className="bg-light-inverse-surface text-light-inverse-on-surface charcoal-speckle px-gutter-lg py-4 hidden md:flex lg:hidden items-center justify-between border-b border-charcoal-soft">
+        <Link href="/" className="flex items-center gap-2">
+          <svg width="26" height="18" viewBox="0 0 34 22" fill="none" aria-hidden="true">
+            <path d="M3 18L6 5L14 12L18 3L23 12L30 6L28 19H3Z" stroke="#E27122" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"></path>
+          </svg>
+          <span className="font-headline text-headline-sm text-light-inverse-on-surface">Oi-Boy Academy</span>
+        </Link>
+        <span className="font-label text-label-md text-light-surface-dim">Learn. Grow. Create.</span>
+      </header>
+      <main className="mx-auto flex w-full flex-1 flex-col gap-4 px-4 py-5 md:max-w-2xl md:items-center md:justify-center md:gap-gutter-lg md:p-gutter-lg lg:col-span-6 lg:min-h-screen lg:max-w-none lg:p-gutter-xl">
+        <section aria-label="Studio artwork" className="w-full bg-light-inverse-surface text-light-inverse-on-surface charcoal-speckle rounded-lg p-gutter-md hidden md:grid lg:hidden grid-cols-12 gap-gutter-md items-center relative overflow-hidden">
+          <div className="col-span-5 rounded-default overflow-hidden border border-charcoal-soft bg-paper-warm">
+            <Image loading="eager" decoding="sync" unoptimized src="/studio-mural-kz.jpg" width={1024} height={1024} alt="Urban street art collage illustration of a modern Kazakh woman with a braid" className="w-full h-40 object-cover block" />
+          </div>
+          <div className="col-span-7 flex flex-col gap-2">
+            <h2 className="font-headline text-headline-md text-light-inverse-on-surface">
+              Creative Learning Studio
+            </h2>
+            <p className="font-body text-body-md text-light-surface-dim text-pretty">
+              Sign in with Google or your studio email to jump back into your active courses.
+            </p>
+          </div>
+        </section>
+        <PaperCard className="relative flex w-full flex-col gap-4 max-md:p-4 lg:max-w-md lg:gap-gutter-lg lg:p-gutter-xl">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="hidden lg:block absolute top-5 right-5">
+            <path d="M4 18L12 4M12 20L20 10" stroke="#E27122" strokeWidth="2.4" strokeLinecap="round"></path>
+          </svg>
+          <header className="flex flex-col gap-1 lg:gap-2">
+            <h1 className="font-headline text-display-lg-mobile max-md:leading-tight md:text-headline-lg lg:text-display-lg lg:leading-none">
               Step Back <span className="relative inline-block text-primary-container">In!
-                <svg aria-hidden="true" className="absolute -bottom-1 left-0 h-2 w-full md:hidden lg:block" viewBox="0 0 70 10" preserveAspectRatio="none">
-                  <path d="M2 7C22 2 48 2 68 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                <svg className="hidden lg:block absolute -bottom-1.5 left-0 w-full h-2.5" viewBox="0 0 70 10" fill="none" aria-hidden="true" preserveAspectRatio="none">
+                  <path d="M2 7C22 2 48 2 68 6" stroke="#BD5700" strokeWidth="3" strokeLinecap="round"></path>
+                </svg>
+                <svg className="md:hidden absolute -bottom-1 left-0 w-full h-2" viewBox="0 0 60 10" fill="none" aria-hidden="true" preserveAspectRatio="none">
+                  <path d="M2 7C18 2 40 2 58 6" stroke="#BD5700" strokeWidth="3" strokeLinecap="round"></path>
                 </svg>
               </span>
             </h1>
-            <p className="text-body-md text-on-surface-variant lg:hidden">Sign in to continue your English journey.</p>
-            <p className="hidden text-body-md text-on-surface-variant lg:block">Sign in to your Oi-Boy Academy studio to continue your lessons.</p>
-          </div>
+            <p className="text-body-md text-on-surface-variant md:hidden">Sign in to continue your learning journey.</p>
+            <p className="hidden text-body-md text-on-surface-variant md:block lg:hidden">Choose how you want to enter Oi-Boy Academy.</p>
+            <p className="hidden text-body-md text-on-surface-variant text-pretty lg:block">Sign in to your Oi-Boy Academy studio to continue your lessons.</p>
+          </header>
           <LoginForm />
+          <footer className="border-t border-outline-variant pt-2 text-center text-body-md text-on-surface-variant">
+            <span className="md:hidden">New here?</span><span className="hidden md:inline">New to Oi-Boy Academy?</span>{" "}
+            <span role="link" aria-disabled="true" className="ml-1 font-label text-label-lg text-primary">Create an account</span>
+          </footer>
         </PaperCard>
       </main>
     </div>
