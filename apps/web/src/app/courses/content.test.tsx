@@ -221,6 +221,31 @@ describe("published learning progress", () => {
     expect(getUserProgress).toHaveBeenCalledWith([31, 32, 33]);
   });
 
+  it("links the curriculum to lessons and resumes the latest active lesson", async () => {
+    const secondModule = { ...courseModule, id: 20, slug: "past", title: "Past", order: 2 };
+    const next = { ...lesson, id: 32, slug: "next", moduleId: secondModule.id };
+    vi.mocked(getModulesByCourseId).mockResolvedValue([courseModule, secondModule]);
+    vi.mocked(getLessons).mockResolvedValue([lesson, next]);
+    vi.mocked(getUserProgress).mockResolvedValue([saved, { ...saved, lessonId: 32, moduleId: 20, status: "in_progress" }]);
+    const html = renderToStaticMarkup(await CoursePage(pageProps));
+    expect(html).toContain('href="/courses/beginner/past/next"');
+    expect(html).toContain("Continue Learning");
+    expect(html).toContain("1 of 2 lessons completed");
+    expect(html).toContain("In progress");
+    expect(html).toContain("<details open=");
+    expect(html).not.toContain("Use <strong>am</strong>");
+  });
+
+  it("handles empty curriculum and unavailable progress without claiming a lesson is unstarted", async () => {
+    vi.mocked(getUserProgress).mockRejectedValue(new Error("unavailable"));
+    const unavailable = renderToStaticMarkup(await CoursePage(pageProps));
+    expect(unavailable).toContain("Progress unavailable");
+    expect(unavailable).toContain("View Lesson");
+    expect(unavailable).not.toContain("Start Course");
+    vi.mocked(getModulesByCourseId).mockResolvedValue([]);
+    expect(renderToStaticMarkup(await CoursePage(pageProps))).toContain("No modules are published for this course yet.");
+  });
+
   it("resumes an in-progress lesson first, then the next unstarted published lesson", async () => {
     const next = { ...lesson, id: 32, slug: "next" };
     const active = { ...lesson, id: 33, slug: "active" };
