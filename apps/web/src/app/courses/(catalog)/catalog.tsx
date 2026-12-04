@@ -54,8 +54,8 @@ function CourseCard({ course }: { course: CatalogCourse }) {
   );
 }
 
-export function Catalog({ courses }: { courses: CatalogCourse[] }) {
-  const [query, setQuery] = useState("");
+export function Catalog({ courses, initialQuery = "" }: { courses: CatalogCourse[]; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [filter, setFilter] = useState<Filter>("All");
   const term = query.trim().toLowerCase();
   const visible = courses.filter(course => (filter === "All" || course.status === filter) &&
@@ -64,7 +64,7 @@ export function Catalog({ courses }: { courses: CatalogCourse[] }) {
 
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
-      {courses.length > 0 && <div role="search" className="lg:relative lg:z-30 -mb-0.5 md:-mb-1.5 lg:-mt-[73px] lg:mb-0.5 lg:w-[min(50%,28rem)]">
+      {courses.length > 0 && <div role="search" className="lg:relative lg:z-30 -mb-0.5 md:-mb-1.5 lg:-mt-[88px] lg:mb-[17px] lg:w-[min(50%,28rem)]">
         <SearchInput label="Search courses and lessons" placeholder="Search courses and lessons…" value={query} onChange={event => setQuery(event.target.value)} />
       </div>}
       <header className="flex items-end justify-between gap-4">

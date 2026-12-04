@@ -1,0 +1,12 @@
+.oi-search-container:focus-within {
+  border-color: var(--color-brand-orange);
+}
+
+.oi-search-input,
+.oi-search-input:focus,
+.oi-search-input:focus-visible,
+.oi-search-input:focus-within {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
