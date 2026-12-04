@@ -50,3 +50,4 @@ coverage/
 # Local educational content
 /content/
 
+/.playwright-mcp/
