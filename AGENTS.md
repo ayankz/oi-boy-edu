@@ -18,6 +18,8 @@ The platform uses Next.js and TypeScript, headless WordPress for educational con
 
 ## Development workflow
 
+Before starting any Linear issue, verify the current Git branch and use the issue's `gitBranchName` provided by Linear. Never implement tasks directly on `main`.
+
 Work on the appropriate feature branch, keep changes scoped to the issue, preserve unrelated user changes and inspect existing code before adding abstractions. Read the complete Linear issue, including acceptance criteria, attachments and related issues, before implementation. Use existing Makefile commands where available; run relevant lint, typecheck, tests and build checks, and review changes before committing. Report completed requirements and blockers. Do not merge pull requests, deploy to production or modify cloud infrastructure without authorization.
 
 Follow least privilege, protect authentication and authorization boundaries, isolate user data and never commit credentials, tokens or secrets. Prefer existing infrastructure, Free Tier and scale-to-zero services; do not provision additional paid resources without approval. Manage infrastructure through existing Terraform configurations.
