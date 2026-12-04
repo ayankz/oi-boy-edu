@@ -23,6 +23,16 @@ ANSIBLE_DIR := ansible
 TF_DIR := infrastructure/environments/dev
 WEB_DIR := apps/web
 
+.PHONY: test-visual test-visual-update test-visual-report
+test-visual:
+	cd $(WEB_DIR) && npm run test:visual
+
+test-visual-update:
+	cd $(WEB_DIR) && npm run test:visual:update
+
+test-visual-report:
+	cd $(WEB_DIR) && npm run test:visual:report
+
 REGISTRY := $(REGION)-docker.pkg.dev/$(PROJECT)/oi-boy
 TAG ?= latest
 
