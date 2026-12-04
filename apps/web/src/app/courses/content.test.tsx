@@ -96,11 +96,11 @@ beforeEach(() => {
 
 describe("course content routes", () => {
   it("links published courses through modules to lesson content", async () => {
-    const catalog = renderToStaticMarkup(await CoursesPage());
+    const catalog = renderToStaticMarkup(await CoursesPage({}));
     expect(catalog).toContain('href="/courses/beginner"');
 
     const coursePage = renderToStaticMarkup(await CoursePage(pageProps));
-    expect(coursePage).toContain('href="/courses/beginner/present"');
+    expect(coursePage).toContain('href="/courses/beginner/present/am-is-are"');
     expect(getModulesByCourseId).toHaveBeenCalledWith(course.id);
 
     const modulePage = renderToStaticMarkup(await ModulePage(pageProps));
@@ -118,7 +118,7 @@ describe("course content routes", () => {
   it("resumes published catalog lessons, counts completions and handles unavailable progress", async () => {
     vi.mocked(getLessons).mockResolvedValue([lesson, { ...lesson, id: 32, slug: "next" }]);
     vi.mocked(getUserProgress).mockResolvedValue([saved, { ...saved, lessonId: 999 }]);
-    const catalog = async () => renderToStaticMarkup(await CoursesPage());
+    const catalog = async () => renderToStaticMarkup(await CoursesPage({}));
     const started = await catalog();
     expect(started).toContain('href="/courses/beginner/present/next"');
     expect(started).toContain('value="1" max="2"');
@@ -132,16 +132,22 @@ describe("course content routes", () => {
 
   it("distinguishes an empty published catalog from a WordPress failure", async () => {
     vi.mocked(getCourses).mockResolvedValue([]);
-    expect(renderToStaticMarkup(await CoursesPage())).toContain("No courses are published yet.");
+    expect(renderToStaticMarkup(await CoursesPage({}))).toContain("No courses are published yet.");
     expect(getUserProgress).not.toHaveBeenCalled();
     vi.mocked(getCourses).mockRejectedValue(new Error("unavailable"));
-    await expect(CoursesPage()).rejects.toThrow("unavailable");
+    await expect(CoursesPage({})).rejects.toThrow("unavailable");
+  });
+
+  it("applies a header search to the existing catalog filter", async () => {
+    const html = renderToStaticMarkup(await CoursesPage({ searchParams: Promise.resolve({ q: "no matching course" }) }));
+    expect(html).toContain("No courses match your search or filter.");
+    expect(html).toContain('value="no matching course"');
   });
 
   it("stops before fetching WordPress when the session guard rejects the request", async () => {
     vi.mocked(requirePageSession).mockRejectedValue(new Error("Session required"));
 
-    await expect(CoursesPage()).rejects.toThrow("Session required");
+    await expect(CoursesPage({})).rejects.toThrow("Session required");
     await expect(CoursePage(pageProps)).rejects.toThrow("Session required");
     await expect(ModulePage(pageProps)).rejects.toThrow("Session required");
     await expect(LessonPage(pageProps)).rejects.toThrow("Session required");
@@ -231,7 +237,9 @@ describe("published learning progress", () => {
     expect(html).toContain('href="/courses/beginner/past/next"');
     expect(html).toContain("Continue Learning");
     expect(html).toContain("1 of 2 lessons completed");
-    expect(html).toContain("In progress");
+    expect(html).toContain("In Progress");
+    expect(html).toContain("Explanation");
+    expect(html).not.toContain("View module");
     expect(html).toContain("<details open=");
     expect(html).not.toContain("Use <strong>am</strong>");
   });

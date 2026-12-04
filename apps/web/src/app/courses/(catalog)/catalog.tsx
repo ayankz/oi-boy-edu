@@ -54,8 +54,8 @@ function CourseCard({ course }: { course: CatalogCourse }) {
   );
 }
 
-export function Catalog({ courses }: { courses: CatalogCourse[] }) {
-  const [query, setQuery] = useState("");
+export function Catalog({ courses, initialQuery = "" }: { courses: CatalogCourse[]; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [filter, setFilter] = useState<Filter>("All");
   const term = query.trim().toLowerCase();
   const visible = courses.filter(course => (filter === "All" || course.status === filter) &&

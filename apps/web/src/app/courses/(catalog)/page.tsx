@@ -11,10 +11,12 @@ function plainText(html: string) {
   return decodeHTML(sanitizeHtml(separated, { allowedTags: [], allowedAttributes: {} })).replace(/\s+/g, " ").trim();
 }
 
-export default async function CoursesPage() {
+export default async function CoursesPage({ searchParams }: { searchParams?: Promise<{ q?: string | string[] }> }) {
+  const query = (await searchParams)?.q;
+  const initialQuery = typeof query === "string" ? query : "";
   await requirePageSession();
   const courses = await getCourses();
-  if (!courses.length) return <Catalog courses={[]} />;
+  if (!courses.length) return <Catalog courses={[]} initialQuery={initialQuery} />;
 
   const [modules, lessons, progress] = await Promise.all([
     getModules(), getLessons(), getUserProgress().then(indexProgress).catch(() => null),
@@ -43,5 +45,5 @@ export default async function CoursesPage() {
         ? `${href}/${encodeURIComponent(next.module.slug)}/${encodeURIComponent(next.lesson.slug)}` : href,
     };
   });
-  return <Catalog courses={cards} />;
+  return <Catalog key={initialQuery} courses={cards} initialQuery={initialQuery} />;
 }
