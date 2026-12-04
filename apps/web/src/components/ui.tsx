@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import "./search-input.css";
 
 export function Icon({ name }: { name: "home" | "menu_book" | "menu" | "expand_more" | "search" }) {
   return <span aria-hidden="true" className="material-symbols-outlined text-[1em]">{name}</span>;
@@ -28,9 +29,9 @@ export function PaperCard({ children, className = "", ...props }: ComponentProps
 
 export function SearchInput({ label, ...props }: Omit<ComponentPropsWithoutRef<"input">, "type"> & { label: string }) {
   return (
-    <label className="flex min-h-11 items-center gap-2 rounded-md border border-outline-variant bg-surface-bright px-3 py-2 focus-within:border-on-surface">
+    <label className="oi-search-container flex min-h-11 items-center gap-2 rounded-md border border-outline-variant bg-surface-bright px-3 py-2">
       <Icon name="search" /><span className="sr-only">{label}</span>
-      <input {...props} type="search" className="min-w-0 flex-1 bg-transparent text-body-md text-on-surface" />
+      <input {...props} type="search" className="oi-search-input min-w-0 flex-1 bg-transparent text-body-md text-on-surface" />
     </label>
   );
 }

@@ -37,7 +37,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[course
       </nav>
       <section aria-label="Course overview" className="charcoal-speckle on-charcoal rounded-lg border border-charcoal-soft bg-inverse-surface p-4 text-inverse-on-surface lg:p-6">
         <div className="flex flex-wrap items-center gap-4 lg:gap-6">
-          <div aria-hidden="true" className="h-20 w-20 shrink-0 rounded-lg border border-charcoal-soft bg-paper-warm bg-[url('/catalog-books.jpg')] bg-cover bg-center md:h-40 md:w-[30%] lg:h-44 lg:w-[23%]" />
+          <div aria-hidden="true" className="h-20 w-20 shrink-0 rounded-lg border border-charcoal-soft bg-paper-warm bg-[url('/catalog-books.jpg')] bg-cover bg-center md:h-44 md:w-[30%] lg:h-48 lg:w-[23%]" />
           <div className="min-w-0 flex-1"><h1 className="font-headline text-display-lg-mobile wrap-anywhere md:text-headline-lg"><WordPressTitle html={course.title} /></h1>
             <div className="mt-2 hidden text-body-md text-surface-dim md:block"><WordPressContent html={course.descriptionHtml} /></div>
             <div className="mt-4 hidden md:block"><ProgressAndAction progressAvailable={!!progress} total={courseLessons.length} completed={completed} percent={percent} resumeHref={resume ? lessonPath(resume.module.slug, resume.lesson.slug) : undefined} started={started} /></div>

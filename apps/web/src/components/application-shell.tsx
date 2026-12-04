@@ -64,7 +64,7 @@ export function ApplicationShell({ section, userLabel, children }: { section: Se
         </div>
         <div className="hidden md:block lg:hidden"><Navigation section={section} /></div>
         {section === "Courses" && <HeaderSearch />}
-        <Disclosure label={`Account menu for ${userLabel}`} className="relative min-w-0"
+        <Disclosure label={`Account menu for ${userLabel}`} className="relative ml-auto min-w-0 shrink-0"
           trigger={<><span className="grid size-9 shrink-0 place-items-center rounded-full border border-brand-orange bg-charcoal-soft text-label-md text-inverse-on-surface">{initials}</span>
             <span className="hidden max-w-40 truncate text-label-lg md:block">{userLabel}</span><span className="hidden md:inline-flex"><Icon name="expand_more" /></span></>}
           triggerClass="inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 rounded-md px-1"
