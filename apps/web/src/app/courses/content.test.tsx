@@ -19,7 +19,7 @@ import {
 import LessonPage from "./[courseSlug]/[moduleSlug]/[lessonSlug]/page";
 import ModulePage from "./[courseSlug]/[moduleSlug]/page";
 import CoursePage from "./[courseSlug]/page";
-import CoursesPage from "./page";
+import CoursesPage from "./(catalog)/page";
 
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("./lesson-exercises", { spy: true });
@@ -113,6 +113,29 @@ describe("course content routes", () => {
     expect(lessonPage).toContain('href="/courses/beginner/present"');
     expect(lessonPage).toContain("youtube-nocookie.com/embed/zPd-ZDIQFBg");
     expect(lessonPage).not.toContain("Unapproved media");
+  });
+
+  it("resumes published catalog lessons, counts completions and handles unavailable progress", async () => {
+    vi.mocked(getLessons).mockResolvedValue([lesson, { ...lesson, id: 32, slug: "next" }]);
+    vi.mocked(getUserProgress).mockResolvedValue([saved, { ...saved, lessonId: 999 }]);
+    const catalog = async () => renderToStaticMarkup(await CoursesPage());
+    const started = await catalog();
+    expect(started).toContain('href="/courses/beginner/present/next"');
+    expect(started).toContain('value="1" max="2"');
+    vi.mocked(getUserProgress).mockResolvedValue([saved, { ...saved, lessonId: 32 }]);
+    expect(await catalog()).toContain('aria-label="View Course: Beginner Grammar"');
+    vi.mocked(getUserProgress).mockRejectedValue(new Error("unavailable"));
+    const unavailable = await catalog();
+    expect(unavailable).toContain("Progress unavailable");
+    expect(unavailable).not.toContain("Start Course");
+  });
+
+  it("distinguishes an empty published catalog from a WordPress failure", async () => {
+    vi.mocked(getCourses).mockResolvedValue([]);
+    expect(renderToStaticMarkup(await CoursesPage())).toContain("No courses are published yet.");
+    expect(getUserProgress).not.toHaveBeenCalled();
+    vi.mocked(getCourses).mockRejectedValue(new Error("unavailable"));
+    await expect(CoursesPage()).rejects.toThrow("unavailable");
   });
 
   it("stops before fetching WordPress when the session guard rejects the request", async () => {
