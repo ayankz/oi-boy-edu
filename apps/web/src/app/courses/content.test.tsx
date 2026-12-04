@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 import Home from "../page";
-import * as exercises from "./lesson-exercises";
+import * as workspace from "./lesson-workspace";
 import { refresh } from "next/cache";
 import { completeLessonWithoutQuiz, getLessonProgress, getUserProgress, startLesson, submitQuizAnswers, type LessonProgress } from "@/lib/firebase/lesson-progress";
 import { requirePageSession } from "@/lib/firebase/session";
@@ -22,7 +22,7 @@ import CoursePage from "./[courseSlug]/page";
 import CoursesPage from "./(catalog)/page";
 
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
-vi.mock("./lesson-exercises", { spy: true });
+vi.mock("./lesson-workspace", { spy: true });
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/firebase/lesson-progress", () => ({
   startLesson: vi.fn(), getLessonProgress: vi.fn(), getUserProgress: vi.fn(),
@@ -109,7 +109,7 @@ describe("course content routes", () => {
 
     const lessonPage = renderToStaticMarkup(await LessonPage(pageProps));
     expect(startLesson).not.toHaveBeenCalled();
-    expect(lessonPage).toContain('<strong>am</strong>');
+    expect(lessonPage).not.toContain('<strong>am</strong>');
     expect(lessonPage).toContain('href="/courses/beginner/present"');
     expect(lessonPage).toContain("youtube-nocookie.com/embed/zPd-ZDIQFBg");
     expect(lessonPage).not.toContain("Unapproved media");
@@ -172,7 +172,8 @@ describe("course content routes", () => {
   it("renders the lesson without a video when WordPress has no video ID", async () => {
     vi.mocked(getLessonBySlug).mockResolvedValue({ ...lesson, youtubeVideoId: undefined });
     const html = renderToStaticMarkup(await LessonPage(pageProps));
-    expect(html).toContain("<strong>am</strong>");
+    expect(html).not.toContain("<strong>am</strong>");
+    expect(html).toContain("No lesson video is available yet.");
     expect(html).not.toContain("<iframe");
   });
 });
@@ -180,19 +181,20 @@ describe("course content routes", () => {
 describe("published learning progress", () => {
   it("shows saved results on a fresh lesson render and offers manual completion only when eligible", async () => {
     const renderLesson = async () => renderToStaticMarkup(await LessonPage(pageProps));
-    expect(await renderLesson()).toContain("Mark lesson complete");
+    await renderLesson();
+    expect(vi.mocked(workspace.LessonWorkspace).mock.lastCall![0].completeAction).toBeDefined();
     vi.mocked(getLessonProgress).mockResolvedValue(saved);
     const html = await renderLesson();
     expect(html).toContain("Completed");
     expect(html).toContain("Saved quiz score: 80%");
-    expect(html).not.toContain("Mark lesson complete");
+    expect(vi.mocked(workspace.LessonWorkspace).mock.lastCall![0].completeAction).toBeUndefined();
     expect(startLesson).not.toHaveBeenCalled();
     expect(getLessonProgress).toHaveBeenCalledWith(lesson.id);
   });
 
   it("binds quiz and manual completion controls to authenticated server mutations", async () => {
     renderToStaticMarkup(await LessonPage(pageProps));
-    const manual = vi.mocked(exercises.LessonExercises).mock.lastCall![0];
+    const manual = vi.mocked(workspace.LessonWorkspace).mock.lastCall![0];
     await manual.completeAction!();
     expect(completeLessonWithoutQuiz).toHaveBeenCalledWith(params);
 
@@ -202,7 +204,7 @@ describe("published learning progress", () => {
     }] });
     const html = renderToStaticMarkup(await LessonPage(pageProps));
     expect(html).not.toContain("Mark lesson complete");
-    const quiz = vi.mocked(exercises.LessonExercises).mock.lastCall![0];
+    const quiz = vi.mocked(workspace.LessonWorkspace).mock.lastCall![0];
     vi.mocked(submitQuizAnswers).mockResolvedValue(100);
     expect(await quiz.submitAction(["is"])).toBe(100);
     expect(submitQuizAnswers).toHaveBeenCalledWith(params, ["is"]);

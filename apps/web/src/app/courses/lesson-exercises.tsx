@@ -8,13 +8,13 @@ type Mode = "Practice" | "Quiz";
 
 type SubmitQuiz = (answers: string[]) => Promise<number>;
 
-export function LessonExercises({ practice, quiz, submitAction, completeAction }: {
+export function LessonExercises({ practice, quiz, submitAction, completeAction, mode }: {
   practice: Exercise[];
   quiz: Exercise[];
   submitAction: SubmitQuiz;
   completeAction?: () => Promise<void>;
+  mode: Mode;
 }) {
-  const [mode, setMode] = useState<Mode | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   async function complete() {
@@ -31,14 +31,11 @@ export function LessonExercises({ practice, quiz, submitAction, completeAction }
   }
   return (
     <section className="space-y-2" aria-label="Lesson exercises">
-      <button type="button" className="underline" onClick={() => setMode("Practice")}>Practice</button>
-      {(quiz.length > 0 || completeAction) && " · "}
-      {quiz.length > 0 && <button type="button" className="underline" onClick={() => setMode("Quiz")}>Quiz</button>}
-      {!quiz.length && completeAction && <button className="underline" disabled={saving} onClick={complete}>
+      {mode === "Practice" && !quiz.length && completeAction && <button className="underline" disabled={saving} onClick={complete}>
         {saving ? "Saving…" : "Mark lesson complete"}
       </button>}
       {error && <p role="alert">{error}</p>}
-      {mode && <ExerciseSession key={mode} mode={mode} submitAction={submitAction} exercises={mode === "Practice" ? practice : quiz} />}
+      <ExerciseSession key={mode} mode={mode} submitAction={submitAction} exercises={mode === "Practice" ? practice : quiz} />
     </section>
   );
 }
