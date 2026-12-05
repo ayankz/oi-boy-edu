@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { refresh } from "next/cache";
-import { getLessonProgress, startLesson, submitQuizAnswers } from "@/lib/firebase/lesson-progress";
+import { getLessonProgress, startLesson } from "@/lib/firebase/lesson-progress";
 import { courseOutline, lessonStatus } from "../../../../../lib/course-progress";
 import { LessonOpened } from "../../../lesson-opened";
 import { requirePageSession } from "@/lib/firebase/session";
@@ -30,12 +30,8 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/c
     refresh();
   }
 
-  async function submitAction(answers: string[]) {
-    "use server";
-    const score = await submitQuizAnswers({ courseSlug, moduleSlug, lessonSlug }, answers);
-    refresh();
-    return score;
-  }
+  const studioPath = `/studio/${[courseSlug, moduleSlug, lessonSlug].map(encodeURIComponent).join("/")}`;
+  if ((await searchParams).stage === "quiz") redirect(`${studioPath}/quiz`);
 
   return (
     <>
@@ -55,8 +51,7 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/c
         {progress?.quizScore != null && <p>Saved quiz score: {Number(progress.quizScore.toFixed(2))}%</p>}
         {progress === null && <LessonOpened startAction={startAction} />}
         <div className="grid items-start gap-4 lg:grid-cols-3 lg:gap-6">
-          <div className="min-w-0 lg:col-span-2"><LessonWorkspace key={lesson.id} title={<WordPressTitle html={lesson.title} />} videoId={lesson.youtubeVideoId} practiceHref={`/studio/${[courseSlug,moduleSlug,lessonSlug].map(encodeURIComponent).join("/")}/practice`} initialQuiz={(await searchParams).stage === "quiz"} quiz={lesson.quiz}
-            submitAction={submitAction} /></div>
+          <div className="min-w-0 lg:col-span-2"><LessonWorkspace key={lesson.id} title={<WordPressTitle html={lesson.title} />} videoId={lesson.youtubeVideoId} practiceHref={`/studio/${[courseSlug,moduleSlug,lessonSlug].map(encodeURIComponent).join("/")}/practice`} quizHref={`${studioPath}/quiz`} /></div>
           <aside aria-label="Course modules and lessons" className="space-y-3 rounded-lg border border-outline-variant bg-surface-bright p-4 md:p-6">
             <h2 className="font-headline text-headline-md">Modules &amp; Lessons</h2>
             {outline.map(group => <details key={group.module.id} open={group.module.id === module.id || undefined} className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low">
