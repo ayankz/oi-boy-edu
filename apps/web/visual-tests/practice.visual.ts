@@ -20,7 +20,8 @@ test("practice supports five question types and returns to the lesson", async ({
       page.getByRole("button", { name: "Check answer" }),
     ).toBeDisabled();
     await page.getByText("Hint", { exact: true }).click();
-    await expect(page.getByText(q.hint, { exact: true })).toBeVisible();
+    const hint = page.locator("details[open] p");
+    await expect(hint).toHaveText(q.hint ?? "Try each choice in the question. Which one fits both the grammar and the meaning?");
     await page.getByText("Hint", { exact: true }).click();
     async function answer(wrong: boolean) {
       if (q.options)

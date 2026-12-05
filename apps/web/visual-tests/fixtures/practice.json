@@ -1,18 +1,17 @@
 [
   {
-    "id": "u01-p001",
+    "id": "u02-p001",
     "type": "single_choice",
     "level": "A1",
-    "instruction": "Choose the option that completes the sentence.",
-    "question": "I ___ at home.",
-    "hint": "Look at the first word. I goes with one special form.",
-    "explanation": "Use am after I: I am at home.",
+    "instruction": "Choose the word that completes the question.",
+    "question": "___ I first?",
+    "explanation": "Use am before I.",
     "options": [
-      "am",
-      "is",
-      "are"
+      "Am",
+      "Is",
+      "Are"
     ],
-    "correctAnswer": "am"
+    "correctAnswer": "Am"
   },
   {
     "id": "u01-p003",

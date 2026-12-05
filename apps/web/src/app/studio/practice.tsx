@@ -22,6 +22,14 @@ const labels = {
   sentence_transformation: "Sentence Transformation",
 };
 
+const fallbackHints: Record<Exercise["type"], string> = {
+  single_choice: "Try each choice in the question. Which one fits both the grammar and the meaning?",
+  fill_in_the_blank: "Read the words around the blank. What kind of word is missing?",
+  word_ordering: "Find words that belong together. Use capital letters and punctuation as clues.",
+  error_correction: "Read the sentence aloud. Check for missing words, word order, and whether the verb matches the subject.",
+  sentence_transformation: "Find the change the instruction asks for. Which parts of the original sentence can you keep?",
+};
+
 export function Practice({
   exercises,
   context,
@@ -303,12 +311,10 @@ function Question({
           </label>
         )
       )}
-      {exercise.hint && (
-        <details className={paper}>
-          <summary className="cursor-pointer font-semibold">Hint</summary>
-          <p>{exercise.hint}</p>
-        </details>
-      )}
+      <details className={paper}>
+        <summary className="cursor-pointer font-semibold">Hint</summary>
+        <p>{exercise.hint?.trim() || fallbackHints[exercise.type]}</p>
+      </details>
       {checked && (
         <section
           className={
