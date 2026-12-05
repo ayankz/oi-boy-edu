@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
+const baseURL = `http://127.0.0.1:${process.env.VISUAL_PORT || "3100"}`;
+
 export default defineConfig({
   testDir: "./visual-tests",
   testMatch: "**/*.visual.ts",
@@ -11,7 +13,7 @@ export default defineConfig({
   updateSnapshots: "none",
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://127.0.0.1:3100",
+    baseURL,
     browserName: "chromium",
     deviceScaleFactor: 1,
     screenshot: "only-on-failure",
@@ -24,7 +26,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "node visual-tests/server.mjs",
-    url: "http://127.0.0.1:3100/login",
+    url: `${baseURL}/login`,
     reuseExistingServer: false,
     timeout: 120_000,
     gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },

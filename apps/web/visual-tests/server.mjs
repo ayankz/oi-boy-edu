@@ -14,13 +14,14 @@ for (const [source, target] of [
   ["session.ts", "src/lib/firebase/session.ts"],
   ["lesson-progress.ts", "src/lib/firebase/lesson-progress.ts"],
   ["practice.json", "src/lib/wordpress/practice.json"],
+  ["practice.json", "src/lib/firebase/practice.json"],
   ["client.ts", "src/lib/wordpress/client.ts"],
 ]) await cp(join(root, "visual-tests/fixtures", source), join(app, target));
 await symlink(resolve(root, "node_modules"), join(app, "node_modules"), "dir");
 const configPath = join(app, "next.config.ts");
 const config = await readFile(configPath, "utf8");
 await writeFile(configPath, config.replace("turbopack: {", `devIndicators: false, turbopack: { root: ${JSON.stringify(root)},`));
-const child = spawn(process.execPath, [join(root, "node_modules/next/dist/bin/next"), "dev", "--hostname", "127.0.0.1", "--port", "3100"], {
+const child = spawn(process.execPath, [join(root, "node_modules/next/dist/bin/next"), "dev", "--hostname", "127.0.0.1", "--port", process.env.VISUAL_PORT || "3100"], {
   cwd: app,
   stdio: "inherit",
   env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", WORDPRESS_API_URL: "", FIRESTORE_EMULATOR_HOST: "" },

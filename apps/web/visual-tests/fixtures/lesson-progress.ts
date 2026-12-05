@@ -3,5 +3,10 @@ export async function getUserProgress() {
 }
 export async function getLessonProgress() { return null; }
 export async function startLesson() {}
-export async function submitQuizAnswers() { return 100; }
+// Grade the synthetic fixture with the same pure engine as the production server.
+export async function submitQuizAnswers(_selection: unknown, answers: string[]) {
+  const { scoreExercises } = await import("@/lib/exercise-engine");
+  const { default: questions } = await import("./practice.json");
+  return scoreExercises(questions as import("@/lib/schemas/exercise.schema").Exercise[], answers) / questions.length * 100;
+}
 export async function completeLessonWithoutQuiz() {}

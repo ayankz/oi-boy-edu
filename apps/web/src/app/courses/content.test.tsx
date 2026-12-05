@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 import Home from "../page";
+import QuizPage from "../studio/[courseSlug]/[moduleSlug]/[lessonSlug]/quiz/page";
+import * as quizStudio from "../studio/quiz";
 import PracticePage from "../studio/[courseSlug]/[moduleSlug]/[lessonSlug]/practice/page";
 import * as studio from "../studio/practice";
 import * as workspace from "./lesson-workspace";
@@ -25,6 +27,7 @@ import CoursesPage from "./(catalog)/page";
 
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("../studio/practice", { spy: true });
+vi.mock("../studio/quiz", { spy: true });
 vi.mock("./lesson-workspace", { spy: true });
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/firebase/lesson-progress", () => ({
@@ -45,6 +48,7 @@ vi.mock("@/lib/wordpress/course-content", () => import("../../lib/wordpress/cour
 vi.mock("../../lib/wordpress/client", () => import("@/lib/wordpress/client"));
 vi.mock("next/navigation", () => ({
   notFound: () => { throw new Error("Not found"); },
+  redirect: (url: string) => { throw new Error(`Redirect: ${url}`); },
 }));
 
 const course = { id: 13, slug: "beginner", title: "Beginner Grammar", descriptionHtml: "" };
@@ -208,7 +212,9 @@ describe("published learning progress", () => {
     }] });
     const html = renderToStaticMarkup(await LessonPage(pageProps));
     expect(html).not.toContain("Mark lesson complete");
-    const quiz = vi.mocked(workspace.LessonWorkspace).mock.lastCall![0];
+    expect(vi.mocked(workspace.LessonWorkspace).mock.lastCall![0].quizHref).toBe("/studio/beginner/present/am-is-are/quiz");
+    renderToStaticMarkup(await QuizPage(pageProps));
+    const quiz = vi.mocked(quizStudio.Quiz).mock.lastCall![0];
     vi.mocked(submitQuizAnswers).mockResolvedValue(100);
     expect(await quiz.submitAction(["is"])).toBe(100);
     expect(submitQuizAnswers).toHaveBeenCalledWith(params, ["is"]);
