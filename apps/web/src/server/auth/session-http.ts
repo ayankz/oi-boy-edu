@@ -1,3 +1,5 @@
+import "server-only";
+
 import { NextResponse } from "next/server";
 
 export const sessionLifetimeSeconds = 5 * 24 * 60 * 60;

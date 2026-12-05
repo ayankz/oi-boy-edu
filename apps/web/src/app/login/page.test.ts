@@ -1,6 +1,8 @@
 import { expect, it, vi } from "vitest";
 import LoginPage from "@/app/login/page";
 
+vi.mock("server-only", () => ({}));
+
 const session = vi.hoisted(() => vi.fn());
 vi.mock("@/server/auth/session", () => ({ getSession: session }));
 vi.mock("@/features/authentication/ui/login-form", () => ({ default: () => null }));

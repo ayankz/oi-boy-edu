@@ -9,7 +9,6 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: cookie }) }));
 vi.mock("@/server/auth/session", () => import("@/server/auth/session"));
 vi.mock("@/server/firebase/admin", () => ({ getFirebaseAdminApp: vi.fn() }));
-vi.mock("@/server/firebase/admin", () => ({ getFirebaseAdminApp: vi.fn() }));
 vi.mock("firebase-admin/auth", () => ({
   getAuth: () => ({ verifySessionCookie: verify, revokeRefreshTokens: revoke }),
 }));

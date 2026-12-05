@@ -9,7 +9,7 @@
 
 @font-face {
   font-family: "Login Symbols";
-  src: url("../fonts/login-symbols.ttf") format("truetype");
+  src: url("../../../app/fonts/login-symbols.ttf") format("truetype");
   font-weight: 700;
   font-display: block;
 }

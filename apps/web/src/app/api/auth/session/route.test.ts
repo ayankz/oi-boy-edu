@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/auth/session/route";
 
+vi.mock("server-only", () => ({}));
+
 const auth = vi.hoisted(() => ({ verifyIdToken: vi.fn(), createSessionCookie: vi.fn() }));
 vi.mock("firebase-admin/auth", () => ({ getAuth: () => auth }));
 vi.mock("@/server/firebase/admin", () => ({ getFirebaseAdminApp: () => ({}) }));

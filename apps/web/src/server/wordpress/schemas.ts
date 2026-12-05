@@ -1,3 +1,5 @@
+import "server-only";
+
 import { z } from "zod";
 import type { Course, Module, Lesson } from "@/entities/learning-content";
 import { ExerciseListSchema } from "@/entities/learning-content";
