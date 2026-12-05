@@ -1,10 +1,10 @@
 import "./login.css";
 import Image from "next/image";
 import Link from "next/link";
-import { PaperCard } from "../../components/ui";
+import { PaperCard } from "@/shared/ui";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/firebase/session";
-import LoginForm from "./login-form";
+import { getSession } from "@/server/auth/session";
+import { LoginForm } from "@/features/authentication";
 
 export const runtime = "nodejs";
 

@@ -1,6 +1,6 @@
 import { getAuth } from "firebase-admin/auth";
-import { checkTrustedOrigin, sessionCookieResponse, sessionLifetimeSeconds } from "../session-http";
-import { getFirebaseAdminApp } from "@/lib/firebase/admin";
+import { checkTrustedOrigin, sessionCookieResponse, sessionLifetimeSeconds } from "@/server/auth/session-http";
+import { getFirebaseAdminApp } from "@/server/firebase/admin";
 
 export async function POST(request: Request) {
   const rejection = checkTrustedOrigin(request);

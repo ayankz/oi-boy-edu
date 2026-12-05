@@ -1,7 +1,7 @@
 import { getAuth } from "firebase-admin/auth";
-import { getFirebaseAdminApp } from "@/lib/firebase/admin";
-import { withApiSession } from "@/lib/firebase/session";
-import { checkTrustedOrigin, sessionCookieResponse } from "../session-http";
+import { getFirebaseAdminApp } from "@/server/firebase/admin";
+import { withApiSession } from "@/server/auth/session";
+import { checkTrustedOrigin, sessionCookieResponse } from "@/server/auth/session-http";
 
 export const runtime = "nodejs";
 

@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ApplicationShell } from "../components/application-shell";
-import { requirePageSession } from "@/lib/firebase/session";
+import { ApplicationShell } from "@/widgets/application-shell";
+import { requirePageSession } from "@/server/auth/session";
 
-import { getUserProgress } from "@/lib/firebase/lesson-progress";
-import { getCourses, getModules, getLessons } from "@/lib/wordpress/client";
-import { courseOutline, indexProgress } from "../lib/course-progress";
-import { WordPressTitle } from "./courses/wordpress-content";
+import { getUserProgress } from "@/server/learning/lesson-progress";
+import { getCourses, getModules, getLessons } from "@/server/wordpress/client";
+import { courseOutline } from "@/entities/learning-content";
+import { indexProgress } from "@/entities/learning-progress";
+import { WordPressTitle } from "@/shared/ui/index.server";
 
 async function startedCourses() {
   const rows = await getUserProgress();

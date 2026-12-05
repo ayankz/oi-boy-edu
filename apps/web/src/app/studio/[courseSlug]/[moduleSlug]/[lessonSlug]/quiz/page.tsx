@@ -1,15 +1,15 @@
 import { notFound } from "next/navigation";
 import { refresh } from "next/cache";
-import { requirePageSession } from "@/lib/firebase/session";
-import { getCourseLesson } from "@/lib/wordpress/course-content";
+import { requirePageSession } from "@/server/auth/session";
+import { getCourseLesson } from "@/server/wordpress/course-content";
 import {
   submitQuizAnswers,
   getLessonProgress,
   startLesson,
-} from "@/lib/firebase/lesson-progress";
-import { WordPressTitle } from "../../../../../courses/wordpress-content";
-import { LessonOpened } from "../../../../../courses/lesson-opened";
-import { Quiz } from "../../../../quiz";
+} from "@/server/learning/lesson-progress";
+import { WordPressTitle } from "@/shared/ui/index.server";
+import { LessonOpened } from "@/features/start-lesson";
+import { Quiz } from "@/widgets/learning-studio";
 
 export default async function QuizPage({
   params,

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requirePageSession } from "@/lib/firebase/session";
-import { getLessonsByModuleId } from "@/lib/wordpress/client";
-import { getCourseModule } from "@/lib/wordpress/course-content";
-import { getUserProgress } from "@/lib/firebase/lesson-progress";
-import { completedCount, indexProgress, lessonStatus } from "../../../../lib/course-progress";
-import { WordPressContent, WordPressTitle } from "../../wordpress-content";
+import { requirePageSession } from "@/server/auth/session";
+import { getLessonsByModuleId } from "@/server/wordpress/client";
+import { getCourseModule } from "@/server/wordpress/course-content";
+import { getUserProgress } from "@/server/learning/lesson-progress";
+import { completedCount, indexProgress, lessonStatus } from "@/entities/learning-progress";
+import { WordPressContent, WordPressTitle } from "@/shared/ui/index.server";
 
 export default async function ModulePage({ params }: PageProps<"/courses/[courseSlug]/[moduleSlug]">) {
   await requirePageSession();

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { OiButton, PaperCard, SearchInput } from "../../../components/ui";
+import { OiButton, PaperCard, SearchInput } from "@/shared/ui";
 
 const filters = ["All", "Not started", "In progress", "Completed"] as const;
 type Filter = typeof filters[number];

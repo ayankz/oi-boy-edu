@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { refresh } from "next/cache";
-import { getLessonProgress, startLesson } from "@/lib/firebase/lesson-progress";
-import { courseOutline, lessonStatus } from "../../../../../lib/course-progress";
-import { LessonOpened } from "../../../lesson-opened";
-import { requirePageSession } from "@/lib/firebase/session";
-import { getCourseLesson } from "@/lib/wordpress/course-content";
-import { getLessons, getModulesByCourseId } from "@/lib/wordpress/client";
-import { WordPressTitle } from "../../../wordpress-content";
+import { getLessonProgress, startLesson } from "@/server/learning/lesson-progress";
+import { courseOutline } from "@/entities/learning-content";
+import { lessonStatus } from "@/entities/learning-progress";
+import { LessonOpened } from "@/features/start-lesson";
+import { requirePageSession } from "@/server/auth/session";
+import { getCourseLesson } from "@/server/wordpress/course-content";
+import { getLessons, getModulesByCourseId } from "@/server/wordpress/client";
+import { WordPressTitle } from "@/shared/ui/index.server";
 
-import { LessonWorkspace } from "../../../lesson-workspace";
+import { LessonWorkspace } from "@/_pages/lesson/ui/lesson-workspace";
 
 export default async function LessonPage({ params, searchParams }: PageProps<"/courses/[courseSlug]/[moduleSlug]/[lessonSlug]">) {
   await requirePageSession();

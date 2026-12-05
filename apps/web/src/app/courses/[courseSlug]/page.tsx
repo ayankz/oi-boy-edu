@@ -2,11 +2,12 @@ import Link from "next/link";
 import sanitizeHtml from "sanitize-html";
 import { decodeHTML } from "entities";
 import { notFound } from "next/navigation";
-import { requirePageSession } from "@/lib/firebase/session";
-import { getCourseBySlug, getLessons, getModulesByCourseId } from "@/lib/wordpress/client";
-import { getUserProgress } from "@/lib/firebase/lesson-progress";
-import { completedCount, courseOutline, indexProgress, lessonStatus } from "../../../lib/course-progress";
-import { WordPressContent, WordPressTitle } from "../wordpress-content";
+import { requirePageSession } from "@/server/auth/session";
+import { getCourseBySlug, getLessons, getModulesByCourseId } from "@/server/wordpress/client";
+import { getUserProgress } from "@/server/learning/lesson-progress";
+import { courseOutline } from "@/entities/learning-content";
+import { completedCount, indexProgress, lessonStatus } from "@/entities/learning-progress";
+import { WordPressContent, WordPressTitle } from "@/shared/ui/index.server";
 
 export default async function CoursePage({ params }: PageProps<"/courses/[courseSlug]">) {
   await requirePageSession();

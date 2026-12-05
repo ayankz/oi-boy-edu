@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { LessonImportSchema } from "../src/lib/schemas/lesson.schema";
+import { LessonImportSchema } from "@/entities/learning-content";
 
 const filePath = process.argv[2];
 

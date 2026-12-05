@@ -1,6 +1,6 @@
 "use client";
 
-import { OiButton, PaperCard } from "../../../components/ui";
+import { OiButton, PaperCard } from "@/shared/ui";
 
 export default function CatalogError({ retry }: { retry: () => void }) {
   return <PaperCard>

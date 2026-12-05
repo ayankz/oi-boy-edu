@@ -1,10 +1,11 @@
 import sanitizeHtml from "sanitize-html";
 import { decodeHTML } from "entities";
-import { courseOutline, indexProgress } from "../../../lib/course-progress";
-import { getUserProgress } from "@/lib/firebase/lesson-progress";
-import { requirePageSession } from "@/lib/firebase/session";
-import { getCourses, getLessons, getModules } from "@/lib/wordpress/client";
-import { Catalog, type CatalogCourse } from "./catalog";
+import { courseOutline } from "@/entities/learning-content";
+import { indexProgress } from "@/entities/learning-progress";
+import { getUserProgress } from "@/server/learning/lesson-progress";
+import { requirePageSession } from "@/server/auth/session";
+import { getCourses, getLessons, getModules } from "@/server/wordpress/client";
+import { Catalog, type CatalogCourse } from "@/app/courses/(catalog)/catalog";
 
 function plainText(html: string) {
   const separated = html.replace(/<(?:br\b[^>]*|\/(?:p|li|div|h[1-6]))>/gi, " ");
