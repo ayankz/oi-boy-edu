@@ -1,3 +1,4 @@
+import practiceQuestions from "./practice.json";
 // Synthetic fixture content: never used by the production application.
 const courses = [
   { id: 1, slug: "grammar-foundations", title: "Grammar Foundations", descriptionHtml: "<p>Build a strong foundation for everyday English.</p>" },
@@ -16,7 +17,7 @@ const lessons = [
   { id: 103, moduleId: 12, slug: "sentences", title: "Unit 03 — Simple Sentences", order: 1 },
   { id: 201, moduleId: 21, slug: "hello", title: "Unit 01 — Say Hello", order: 1 },
   { id: 301, moduleId: 31, slug: "new-words", title: "Unit 01 — New Words", order: 1 },
-].map(lesson => ({ ...lesson, explanationHtml: "<p>Fixture lesson.</p>", youtubeVideoId: "zPd-ZDIQFBg", practice: [], quiz: [], schemaVersion: 1 }));
+].map(lesson => ({ ...lesson, explanationHtml: "<p>Fixture lesson.</p>", youtubeVideoId: "zPd-ZDIQFBg", practice: lesson.id === 101 ? practiceQuestions : [], quiz: [], schemaVersion: 1 }));
 
 export async function getCourses() { return courses; }
 export async function getCourseBySlug(slug: string) { return courses.find(course => course.slug === slug) ?? null; }

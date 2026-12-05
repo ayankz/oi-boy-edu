@@ -1,0 +1,72 @@
+[
+  {
+    "id": "u01-p001",
+    "type": "single_choice",
+    "level": "A1",
+    "instruction": "Choose the option that completes the sentence.",
+    "question": "I ___ at home.",
+    "hint": "Look at the first word. I goes with one special form.",
+    "explanation": "Use am after I: I am at home.",
+    "options": [
+      "am",
+      "is",
+      "are"
+    ],
+    "correctAnswer": "am"
+  },
+  {
+    "id": "u01-p003",
+    "type": "fill_in_the_blank",
+    "level": "A1",
+    "instruction": "Complete the sentence with one word.",
+    "question": "You ___ in my class.",
+    "hint": "You uses the same form as we.",
+    "explanation": "Use are after you, for one person or more than one person.",
+    "acceptedAnswers": [
+      "are"
+    ]
+  },
+  {
+    "id": "u01-p008",
+    "type": "word_ordering",
+    "level": "A1",
+    "instruction": "Put the words in order to make a sentence. Keep the capital letter and period in place.",
+    "question": "am / ready. / I",
+    "hint": "Start with the capital I.",
+    "explanation": "Start with I, follow it with am, and finish with ready.",
+    "words": [
+      "am",
+      "ready.",
+      "I"
+    ],
+    "correctOrder": [
+      "I",
+      "am",
+      "ready."
+    ]
+  },
+  {
+    "id": "u01-p012",
+    "type": "error_correction",
+    "level": "A1",
+    "instruction": "Add the missing form of be Write the full sentence with a period.",
+    "question": "She in the garden.",
+    "hint": "Put the missing verb between She and in.",
+    "explanation": "Add is after she. A sentence like this needs a form of be.",
+    "acceptedAnswers": [
+      "She is in the garden."
+    ]
+  },
+  {
+    "id": "u01-p019",
+    "type": "sentence_transformation",
+    "level": "A1",
+    "instruction": "Make the sentence negative using two separate words for the verb and not Write the full sentence with a period.",
+    "question": "You are late.",
+    "hint": "Keep You are at the start.",
+    "explanation": "Keep are after you and add not after are.",
+    "acceptedAnswers": [
+      "You are not late."
+    ]
+  }
+]

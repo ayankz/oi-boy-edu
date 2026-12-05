@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { refresh } from "next/cache";
-import { completeLessonWithoutQuiz, getLessonProgress, startLesson, submitQuizAnswers } from "@/lib/firebase/lesson-progress";
+import { getLessonProgress, startLesson, submitQuizAnswers } from "@/lib/firebase/lesson-progress";
 import { courseOutline, lessonStatus } from "../../../../../lib/course-progress";
 import { LessonOpened } from "../../../lesson-opened";
 import { requirePageSession } from "@/lib/firebase/session";
@@ -11,7 +11,7 @@ import { WordPressTitle } from "../../../wordpress-content";
 
 import { LessonWorkspace } from "../../../lesson-workspace";
 
-export default async function LessonPage({ params }: PageProps<"/courses/[courseSlug]/[moduleSlug]/[lessonSlug]">) {
+export default async function LessonPage({ params, searchParams }: PageProps<"/courses/[courseSlug]/[moduleSlug]/[lessonSlug]">) {
   await requirePageSession();
   const { courseSlug, moduleSlug, lessonSlug } = await params;
   const selection = await getCourseLesson(courseSlug, moduleSlug, lessonSlug);
@@ -37,12 +37,6 @@ export default async function LessonPage({ params }: PageProps<"/courses/[course
     return score;
   }
 
-  async function completeAction() {
-    "use server";
-    await completeLessonWithoutQuiz({ courseSlug, moduleSlug, lessonSlug });
-    refresh();
-  }
-
   return (
     <>
       <nav aria-label="Breadcrumb">
@@ -61,8 +55,8 @@ export default async function LessonPage({ params }: PageProps<"/courses/[course
         {progress?.quizScore != null && <p>Saved quiz score: {Number(progress.quizScore.toFixed(2))}%</p>}
         {progress === null && <LessonOpened startAction={startAction} />}
         <div className="grid items-start gap-4 lg:grid-cols-3 lg:gap-6">
-          <div className="min-w-0 lg:col-span-2"><LessonWorkspace key={lesson.id} title={<WordPressTitle html={lesson.title} />} videoId={lesson.youtubeVideoId} practice={lesson.practice} quiz={lesson.quiz}
-            submitAction={submitAction} completeAction={progress?.status === "completed" ? undefined : completeAction} /></div>
+          <div className="min-w-0 lg:col-span-2"><LessonWorkspace key={lesson.id} title={<WordPressTitle html={lesson.title} />} videoId={lesson.youtubeVideoId} practiceHref={`/studio/${[courseSlug,moduleSlug,lessonSlug].map(encodeURIComponent).join("/")}/practice`} initialQuiz={(await searchParams).stage === "quiz"} quiz={lesson.quiz}
+            submitAction={submitAction} /></div>
           <aside aria-label="Course modules and lessons" className="space-y-3 rounded-lg border border-outline-variant bg-surface-bright p-4 md:p-6">
             <h2 className="font-headline text-headline-md">Modules &amp; Lessons</h2>
             {outline.map(group => <details key={group.module.id} open={group.module.id === module.id || undefined} className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low">

@@ -13,6 +13,7 @@ for (const path of ["src", "public", "next.config.ts", "tsconfig.json", "package
 for (const [source, target] of [
   ["session.ts", "src/lib/firebase/session.ts"],
   ["lesson-progress.ts", "src/lib/firebase/lesson-progress.ts"],
+  ["practice.json", "src/lib/wordpress/practice.json"],
   ["client.ts", "src/lib/wordpress/client.ts"],
 ]) await cp(join(root, "visual-tests/fixtures", source), join(app, target));
 await symlink(resolve(root, "node_modules"), join(app, "node_modules"), "dir");

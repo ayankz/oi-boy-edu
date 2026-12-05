@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 import Home from "../page";
+import PracticePage from "../studio/[courseSlug]/[moduleSlug]/[lessonSlug]/practice/page";
+import * as studio from "../studio/practice";
 import * as workspace from "./lesson-workspace";
 import { refresh } from "next/cache";
 import { completeLessonWithoutQuiz, getLessonProgress, getUserProgress, startLesson, submitQuizAnswers, type LessonProgress } from "@/lib/firebase/lesson-progress";
@@ -22,6 +24,7 @@ import CoursePage from "./[courseSlug]/page";
 import CoursesPage from "./(catalog)/page";
 
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+vi.mock("../studio/practice", { spy: true });
 vi.mock("./lesson-workspace", { spy: true });
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/firebase/lesson-progress", () => ({
@@ -181,20 +184,21 @@ describe("course content routes", () => {
 describe("published learning progress", () => {
   it("shows saved results on a fresh lesson render and offers manual completion only when eligible", async () => {
     const renderLesson = async () => renderToStaticMarkup(await LessonPage(pageProps));
-    await renderLesson();
-    expect(vi.mocked(workspace.LessonWorkspace).mock.lastCall![0].completeAction).toBeDefined();
+    renderToStaticMarkup(await PracticePage(pageProps));
+    expect(vi.mocked(studio.Practice).mock.lastCall![0].completeAction).toBeDefined();
     vi.mocked(getLessonProgress).mockResolvedValue(saved);
     const html = await renderLesson();
     expect(html).toContain("Completed");
     expect(html).toContain("Saved quiz score: 80%");
-    expect(vi.mocked(workspace.LessonWorkspace).mock.lastCall![0].completeAction).toBeUndefined();
+    renderToStaticMarkup(await PracticePage(pageProps));
+    expect(vi.mocked(studio.Practice).mock.lastCall![0].completeAction).toBeUndefined();
     expect(startLesson).not.toHaveBeenCalled();
     expect(getLessonProgress).toHaveBeenCalledWith(lesson.id);
   });
 
   it("binds quiz and manual completion controls to authenticated server mutations", async () => {
-    renderToStaticMarkup(await LessonPage(pageProps));
-    const manual = vi.mocked(workspace.LessonWorkspace).mock.lastCall![0];
+    renderToStaticMarkup(await PracticePage(pageProps));
+    const manual = vi.mocked(studio.Practice).mock.lastCall![0];
     await manual.completeAction!();
     expect(completeLessonWithoutQuiz).toHaveBeenCalledWith(params);
 
