@@ -18,12 +18,10 @@ export function StudioLayout({
   user,
   current,
   total,
-  modes,
   children,
 }: StudioContext & {
   current: number;
   total: number;
-  modes: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -63,20 +61,12 @@ export function StudioLayout({
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <nav
-            aria-label="Session mode"
-            className="flex items-center rounded border border-outline bg-charcoal-soft p-1 text-label-md"
-          >
-            {modes}
-          </nav>
-          <span
-            title={user}
-            className="hidden size-9 items-center justify-center rounded-full border border-brand-orange lg:flex"
-          >
-            {user.slice(0, 1).toUpperCase()}
-          </span>
-        </div>
+        <span
+          title={user}
+          className="hidden size-9 items-center justify-center rounded-full border border-brand-orange lg:flex"
+        >
+          {user.slice(0, 1).toUpperCase()}
+        </span>
       </header>
       <main className="mx-auto grid max-w-workspace items-start gap-8 p-4 md:p-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:p-8">
         <section className="grid min-w-0 gap-4 lg:gap-6">{children}</section>

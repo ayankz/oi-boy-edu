@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import {
   expectedAnswers,
@@ -54,22 +53,6 @@ export function Practice({
       {...studio}
       current={Math.min(answers.length + 1, exercises.length)}
       total={exercises.length}
-      modes={
-        <>
-          <span
-            aria-current="page"
-            className="rounded bg-primary-container px-3 py-2"
-          >
-            Practice
-          </span>
-          <Link
-            href={studio.lessonHref + "?stage=quiz"}
-            className="inline-flex min-h-11 items-center px-3"
-          >
-            Quiz
-          </Link>
-        </>
-      }
     >
       {exercise ? (
         <Question
