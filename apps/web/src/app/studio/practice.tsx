@@ -61,7 +61,6 @@ export function Practice({
           context={context}
           last={answers.length + 1 === exercises.length}
           advance={(answer) => setAnswers([...answers, answer])}
-          restart={() => setAnswers([])}
         />
       ) : (
         <div className={paper}>
@@ -99,13 +98,11 @@ function Question({
   context,
   last,
   advance,
-  restart,
 }: {
   exercise: Exercise;
   context: ReactNode;
   last: boolean;
   advance: (answer: string) => void;
-  restart: () => void;
 }) {
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
@@ -337,17 +334,7 @@ function Question({
           </div>
         </section>
       )}
-      <div className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          className="min-h-11 underline"
-          onClick={() => {
-            reset();
-            restart();
-          }}
-        >
-          Restart practice
-        </button>
+      <div className="flex justify-end">
         <button className={primary} type="submit" disabled={!answer.trim()}>
           {checked
             ? last
