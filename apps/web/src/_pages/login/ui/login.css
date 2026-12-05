@@ -1,0 +1,25 @@
+.login-screen {
+  background-image: radial-gradient(rgb(29 27 25 / 4.5%) 1px, transparent 0);
+  background-size: 14px 14px;
+}
+
+.login-screen .charcoal-speckle {
+  background-image: radial-gradient(rgb(246 240 236 / 5%) 1px, transparent 0);
+}
+
+@font-face {
+  font-family: "Login Symbols";
+  src: url("../../../app/fonts/login-symbols.ttf") format("truetype");
+  font-weight: 700;
+  font-display: block;
+}
+
+.login-symbol {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 700 var(--text-title-md)/1 "Login Symbols";
+  letter-spacing: normal;
+}

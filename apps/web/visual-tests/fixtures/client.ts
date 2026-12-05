@@ -24,4 +24,5 @@ export async function getCourseBySlug(slug: string) { return courses.find(course
 export async function getModules() { return modules; }
 export async function getModulesByCourseId(id: number) { return modules.filter(module => module.courseId === id); }
 export async function getLessons() { return lessons; }
+export async function getLessonsByModuleId(id: number) { return lessons.filter(lesson => lesson.moduleId === id); }
 export async function getLessonBySlug(slug: string) { return lessons.find(lesson => lesson.slug === slug) ?? null; }

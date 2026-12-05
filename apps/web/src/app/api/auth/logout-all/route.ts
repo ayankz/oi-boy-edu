@@ -1,20 +1,3 @@
-import { getAuth } from "firebase-admin/auth";
-import { getFirebaseAdminApp } from "@/lib/firebase/admin";
-import { withApiSession } from "@/lib/firebase/session";
-import { checkTrustedOrigin, sessionCookieResponse } from "../session-http";
+export { POST } from "@/server/auth/logout-all-handler";
 
 export const runtime = "nodejs";
-
-export async function POST(request: Request) {
-  const rejection = checkTrustedOrigin(request);
-  if (rejection) return rejection;
-
-  return withApiSession(async ({ uid }) => {
-    try {
-      await getAuth(getFirebaseAdminApp()).revokeRefreshTokens(uid);
-    } catch {
-      return new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
-    }
-    return sessionCookieResponse("", 0);
-  });
-}

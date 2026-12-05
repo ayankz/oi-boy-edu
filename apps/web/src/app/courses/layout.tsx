@@ -1,5 +1,5 @@
-import { requirePageSession } from "@/lib/firebase/session";
-import { ApplicationShell } from "../../components/application-shell";
+import { requirePageSession } from "@/server/auth/session";
+import { ApplicationShell } from "@/widgets/application-shell";
 
 export const runtime = "nodejs";
 

@@ -1,15 +1,15 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
-import Home from "../page";
-import QuizPage from "../studio/[courseSlug]/[moduleSlug]/[lessonSlug]/quiz/page";
-import * as quizStudio from "../studio/quiz";
-import PracticePage from "../studio/[courseSlug]/[moduleSlug]/[lessonSlug]/practice/page";
-import * as studio from "../studio/practice";
-import * as workspace from "./lesson-workspace";
+import Home from "@/app/page";
+import QuizPage from "@/app/studio/[courseSlug]/[moduleSlug]/[lessonSlug]/quiz/page";
+import * as quizStudio from "@/widgets/learning-studio/ui/quiz";
+import PracticePage from "@/app/studio/[courseSlug]/[moduleSlug]/[lessonSlug]/practice/page";
+import * as studio from "@/widgets/learning-studio/ui/practice";
+import * as workspace from "@/_pages/lesson/ui/lesson-workspace";
 import { refresh } from "next/cache";
-import { completeLessonWithoutQuiz, getLessonProgress, getUserProgress, startLesson, submitQuizAnswers, type LessonProgress } from "@/lib/firebase/lesson-progress";
-import { requirePageSession } from "@/lib/firebase/session";
+import { completeLessonWithoutQuiz, getLessonProgress, getUserProgress, startLesson, submitQuizAnswers, type LessonProgress } from "@/server/learning/lesson-progress";
+import { requirePageSession } from "@/server/auth/session";
 import {
   getCourseBySlug,
   getCourses,
@@ -19,23 +19,23 @@ import {
   getLessonsByModuleId,
   getModulesByCourseId,
   type Lesson,
-} from "@/lib/wordpress/client";
-import LessonPage from "./[courseSlug]/[moduleSlug]/[lessonSlug]/page";
-import ModulePage from "./[courseSlug]/[moduleSlug]/page";
-import CoursePage from "./[courseSlug]/page";
-import CoursesPage from "./(catalog)/page";
+} from "@/server/wordpress/client";
+import LessonPage from "@/app/courses/[courseSlug]/[moduleSlug]/[lessonSlug]/page";
+import ModulePage from "@/app/courses/[courseSlug]/[moduleSlug]/page";
+import CoursePage from "@/app/courses/[courseSlug]/page";
+import CoursesPage from "@/app/courses/(catalog)/page";
 
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
-vi.mock("../studio/practice", { spy: true });
-vi.mock("../studio/quiz", { spy: true });
-vi.mock("./lesson-workspace", { spy: true });
+vi.mock("@/widgets/learning-studio/ui/practice", { spy: true });
+vi.mock("@/widgets/learning-studio/ui/quiz", { spy: true });
+vi.mock("@/_pages/lesson/ui/lesson-workspace", { spy: true });
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/firebase/lesson-progress", () => ({
+vi.mock("@/server/learning/lesson-progress", () => ({
   startLesson: vi.fn(), getLessonProgress: vi.fn(), getUserProgress: vi.fn(),
   submitQuizAnswers: vi.fn(), completeLessonWithoutQuiz: vi.fn(),
 }));
-vi.mock("@/lib/firebase/session", () => ({ requirePageSession: vi.fn() }));
-vi.mock("@/lib/wordpress/client", () => ({
+vi.mock("@/server/auth/session", () => ({ requirePageSession: vi.fn() }));
+vi.mock("@/server/wordpress/client", () => ({
   getCourseBySlug: vi.fn(),
   getCourses: vi.fn(),
   getModules: vi.fn(),
@@ -44,8 +44,6 @@ vi.mock("@/lib/wordpress/client", () => ({
   getLessonsByModuleId: vi.fn(),
   getModulesByCourseId: vi.fn(),
 }));
-vi.mock("@/lib/wordpress/course-content", () => import("../../lib/wordpress/course-content"));
-vi.mock("../../lib/wordpress/client", () => import("@/lib/wordpress/client"));
 vi.mock("next/navigation", () => ({
   notFound: () => { throw new Error("Not found"); },
   redirect: (url: string) => { throw new Error(`Redirect: ${url}`); },

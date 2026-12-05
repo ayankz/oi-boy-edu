@@ -28,7 +28,9 @@ Set the server variable `AUTH_TRUSTED_ORIGIN` to the exact browser origin, inclu
 
 For local calls to the Admin SDK, sign in with an account that has access to `oi-boy-dev` using `gcloud auth application-default login`. The Admin SDK uses Application Default Credentials and takes its project ID from `NEXT_PUBLIC_FIREBASE_PROJECT_ID`. Firebase Authentication operations with local user credentials have [additional OAuth requirements](https://firebase.google.com/docs/admin/setup#testing_with_gcloud_end_user_credentials).
 
-Import `getFirebaseClientApp()` from `@/lib/firebase/client` in client code and `getFirebaseAdminApp()` from `@/lib/firebase/admin` in Node.js server code. The getters initialize their respective default apps on first use, so the existing app and checks can run without Firebase configuration.
+Browser Firebase initialization belongs to `src/features/authentication/api/firebase-client.ts`; other frontend slices use the authentication feature's public API. Backend services import `getFirebaseAdminApp()` from `@/server/firebase/admin`. The getters initialize their respective default apps on first use, so the existing app and checks can run without Firebase configuration.
+
+See [architecture and dependency rules](../../docs/architecture.md) for frontend slice ownership, server boundaries and examples for adding a capability.
 
 ## Learn More
 

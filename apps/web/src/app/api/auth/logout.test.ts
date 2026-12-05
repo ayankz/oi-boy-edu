@@ -1,15 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST as logout } from "./logout/route";
-import { POST as logoutAll } from "./logout-all/route";
+import { POST as logout } from "@/app/api/auth/logout/route";
+import { POST as logoutAll } from "@/app/api/auth/logout-all/route";
 
 const { cookie, verify, revoke } = vi.hoisted(() => ({
   cookie: vi.fn(), verify: vi.fn(), revoke: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: cookie }) }));
-vi.mock("@/lib/firebase/session", () => import("../../../lib/firebase/session"));
-vi.mock("../../../lib/firebase/admin", () => ({ getFirebaseAdminApp: vi.fn() }));
-vi.mock("@/lib/firebase/admin", () => ({ getFirebaseAdminApp: vi.fn() }));
+vi.mock("@/server/auth/session", () => import("@/server/auth/session"));
+vi.mock("@/server/firebase/admin", () => ({ getFirebaseAdminApp: vi.fn() }));
 vi.mock("firebase-admin/auth", () => ({
   getAuth: () => ({ verifySessionCookie: verify, revokeRefreshTokens: revoke }),
 }));

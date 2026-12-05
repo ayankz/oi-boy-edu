@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "./route";
+import { POST } from "@/app/api/auth/session/route";
+
+vi.mock("server-only", () => ({}));
 
 const auth = vi.hoisted(() => ({ verifyIdToken: vi.fn(), createSessionCookie: vi.fn() }));
 vi.mock("firebase-admin/auth", () => ({ getAuth: () => auth }));
-vi.mock("@/lib/firebase/admin", () => ({ getFirebaseAdminApp: () => ({}) }));
+vi.mock("@/server/firebase/admin", () => ({ getFirebaseAdminApp: () => ({}) }));
 
 const origin = "https://app.example";
 function post(body = '{"idToken":"fixture"}', source: string | null = origin, type = "application/json") {

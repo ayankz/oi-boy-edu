@@ -1,9 +1,11 @@
 import { expect, it, vi } from "vitest";
-import LoginPage from "./page";
+import LoginPage from "@/app/login/page";
+
+vi.mock("server-only", () => ({}));
 
 const session = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/firebase/session", () => ({ getSession: session }));
-vi.mock("./login-form", () => ({ default: () => null }));
+vi.mock("@/server/auth/session", () => ({ getSession: session }));
+vi.mock("@/features/authentication/ui/login-form", () => ({ default: () => null }));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => { throw new Error("Redirect to " + path); },
 }));
