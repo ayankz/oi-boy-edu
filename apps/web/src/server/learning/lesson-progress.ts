@@ -44,4 +44,3 @@ export async function submitQuizAnswers(path: LessonPath, answers: string[]) {
 export async function completeLessonWithoutQuiz(path: LessonPath) {
   await recordProgress(path, { kind: "manual" });
 }
-
