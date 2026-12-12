@@ -1,3 +1,4 @@
+export class LessonUnavailableError extends Error { constructor(readonly moduleId: unknown) { super("Lesson temporarily unavailable"); } }
 import practiceQuestions from "./practice.json";
 // Synthetic fixture content: never used by the production application.
 const courses = [
@@ -25,4 +26,4 @@ export async function getModules() { return modules; }
 export async function getModulesByCourseId(id: number) { return modules.filter(module => module.courseId === id); }
 export async function getLessons() { return lessons; }
 export async function getLessonsByModuleId(id: number) { return lessons.filter(lesson => lesson.moduleId === id); }
-export async function getLessonBySlug(slug: string) { return lessons.find(lesson => lesson.slug === slug) ?? null; }
+export async function getLessonBySlug(slug: string) { if (slug === "unavailable") throw new LessonUnavailableError(11); return lessons.find(lesson => lesson.slug === slug) ?? null; }

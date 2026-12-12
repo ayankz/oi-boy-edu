@@ -12,7 +12,7 @@ type Attempt = { kind: "start" } | { kind: "quiz"; answers: string[] } | { kind:
 async function recordProgress(path: LessonPath, attempt: Attempt) {
   const collection = await userProgressCollection();
   const selection = await getCourseLesson(path.courseSlug, path.moduleSlug, path.lessonSlug);
-  if (!selection) throw new Error("Lesson not found in this course and module");
+  if (!selection?.lesson) throw new Error("Lesson not found in this course and module");
   const { course, module, lesson } = selection;
 
   let quizScore: number | null = null;

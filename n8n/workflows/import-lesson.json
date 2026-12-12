@@ -52,7 +52,11 @@
             },
             {
               "name": "_fields",
-              "value": "id,slug,title"
+              "value": "id,slug,status,title"
+            },
+            {
+              "name": "status",
+              "value": "publish"
             }
           ]
         },
@@ -76,7 +80,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const courses = $input.all()\n    .map(item => item.json)\n    .filter(course => Number.isInteger(course.id));\n\nif (courses.length === 0) {\n    throw new Error(\"Course not found\");\n}\n\nif (courses.length > 1) {\n    throw new Error(\"Multiple courses found\");\n}\n\nconst input = $('Validate Lesson Input').first().json;\n\nreturn [{\n    json: {\n        ...input,\n        courseId: courses[0].id\n    }\n}];"
+        "jsCode": "const input = $('Validate Lesson Input').first().json;\nconst courses = $input.all().map(item => item.json)\n  .filter(course => Number.isInteger(course.id) && course.slug === input.course.slug && course.status === 'publish');\nif (courses.length !== 1) {\n  return [{ json: { importError: {\n    status: courses.length === 0 ? 404 : 409,\n    code: courses.length === 0 ? 'course_not_found' : 'ambiguous_course',\n    message: courses.length === 0 ? 'The specified published course was not found. Courses are never created automatically.' : 'Multiple courses found for this slug.'\n  } } }];\n}\nreturn [{ json: { ...input, courseId: courses[0].id } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -89,23 +93,21 @@
     },
     {
       "parameters": {
-        "url": "https://10.10.1.2/wp-json/wp/v2/modules",
+        "method": "POST",
+        "url": "https://10.10.1.2/wp-json/oi-boy/v1/module-import",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBasicAuth",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "slug",
-              "value": "={{ $json.module.slug }}"
-            },
-            {
-              "name": "_fields",
-              "value": "id,slug,acf"
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { courseId: $json.courseId, courseSlug: $json.course.slug, module: $json.module } }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
             }
-          ]
-        },
-        "options": {}
+          }
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
@@ -125,7 +127,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const input = $('Resolve Course ID').first().json;\n\nconst modules = $input.all()\n    .map(item => item.json)\n    .filter(module =>\n        Number.isInteger(module.id) &&\n        module.acf?.course === input.courseId\n    );\n\nif (modules.length === 0) {\n    throw new Error(\"Module not found in the specified course\");\n}\n\nif (modules.length > 1) {\n    throw new Error(\"Multiple modules found\");\n}\n\nreturn [{\n    json: {\n        ...input,\n        moduleId: modules[0].id\n    }\n}];"
+        "jsCode": "const input = $('Resolve Course ID').first().json;\nconst response = $input.first().json;\nconst status = response.statusCode;\nconst module = response.body;\nif (!Number.isInteger(status) || status < 200 || status >= 300) {\n  return [{ json: { importError: {\n    status: Number.isInteger(status) && status >= 400 && status <= 599 ? status : 502,\n    code: typeof module?.code === 'string' ? module.code : 'module_resolution_failed',\n    message: typeof module?.message === 'string' ? module.message : 'WordPress module resolution failed. No lesson was imported.'\n  } } }];\n}\nif (!Number.isInteger(module?.id) || module.id < 1 || module.slug !== input.module.slug ||\n    module.status !== 'publish' || module.acf?.course !== input.courseId ||\n    !Number.isInteger(module.acf?.order) || module.acf.order < 1 ||\n    !['create', 'reuse'].includes(module.operation)) {\n  return [{ json: { importError: { status: 502, code: 'module_verification_failed',\n    message: 'Resolved module identity, publication or course relationship failed verification. No lesson was imported.' } } }];\n}\nreturn [{ json: { ...input, moduleId: module.id, moduleOperation: module.operation } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -138,7 +140,7 @@
     },
     {
       "parameters": {
-        "url": "https://10.10.1.2/wp-json/wp/v2/lessons",
+        "url": "https://10.10.1.2/wp-json/oi-boy/v1/lesson-import",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBasicAuth",
         "sendQuery": true,
@@ -147,14 +149,6 @@
             {
               "name": "slug",
               "value": "={{ $json.lesson.slug }}"
-            },
-            {
-              "name": "_fields",
-              "value": "id,slug,status,acf"
-            },
-            {
-              "name": "status",
-              "value": "publish,draft"
             }
           ]
         },
@@ -205,7 +199,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ 'https://10.10.1.2/wp-json/wp/v2/lessons' + ($json.lessonId ? '/' + $json.lessonId : '') }}",
+        "url": "https://10.10.1.2/wp-json/oi-boy/v1/lesson-import",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBasicAuth",
         "sendBody": true,
@@ -231,17 +225,154 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ {\n    success: true,\n    operation: $('Prepare WordPress Payload').first().json.operation,\n    courseId: $('Resolve Course ID').first().json.courseId,\n    moduleId: $json.acf.module,\n    lessonId: $json.id,\n    slug: $json.slug,\n    status: $json.status,\n    practiceCount: $('Validate Lesson Input').first().json.practice.length,\n    quizCount: $('Validate Lesson Input').first().json.quiz.length\n} }}",
+        "responseBody": "={{ {\n    success: true,\n    storedExercises: { practice: $json.acf.practice, quiz: $json.acf.quiz },\n    operation: $('Create or Update Draft').first().json.operation,\n    courseId: $('Resolve Course ID').first().json.courseId,\n    moduleId: $json.acf.module,\n    moduleOperation: $('Resolve Module ID').first().json.moduleOperation,\n    lessonId: $json.id,\n    slug: $json.slug,\n    status: $json.status,\n    practiceCount: $('Validate Lesson Input').first().json.practice.length,\n    quizCount: $('Validate Lesson Input').first().json.quiz.length\n} }}",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1344,
+        1792,
         -96
       ],
       "id": "39c20964-7d73-463e-9c8e-b6e1c9f68af9",
       "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://10.10.1.2/wp-json/wp/v2/lessons/' + $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "context",
+              "value": "edit"
+            },
+            {
+              "name": "acf_format",
+              "value": "light"
+            },
+            {
+              "name": "_fields",
+              "value": "id,slug,status,acf"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        -96
+      ],
+      "id": "b9f73ac5-e827-4486-94d5-ecc5f9d33dcb",
+      "name": "Read Stored Lesson",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "AsfyfocTBoDPfNlm",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const stored = $input.first().json;\nconst expected = $('Prepare WordPress Payload').first().json.payload;\nconst write = $('Create or Update Draft').first().json;\nif (stored.id !== write.id || stored.slug !== expected.slug || stored.status !== 'draft' || stored.acf?.module !== expected.acf.module) {\n  throw new Error('Stored lesson identity mismatch');\n}\nfor (const field of ['practice', 'quiz']) {\n  const value = stored.acf?.[field];\n  if (typeof value !== 'string' || value !== expected.acf[field]) {\n    throw new Error('Stored ' + field + ' differs from validated input');\n  }\n  const exercises = JSON.parse(value);\n  if (!Array.isArray(exercises) || exercises.length === 0) throw new Error('Invalid stored ' + field);\n}\nreturn [{ json: stored }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        -96
+      ],
+      "id": "362275e9-2912-4f55-9d19-b62029be0375",
+      "name": "Validate Stored Exercises"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1e83c921-93f7-49a0-9e01-abc09ea8395c-condition",
+              "leftValue": "={{ Boolean($json.importError) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        96
+      ],
+      "id": "1e83c921-93f7-49a0-9e01-abc09ea8395c",
+      "name": "Course Resolution Failed?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5a45c3d8-e712-4a25-a94a-c0bd795cb82f-condition",
+              "leftValue": "={{ Boolean($json.importError) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        96
+      ],
+      "id": "5a45c3d8-e712-4a25-a94a-c0bd795cb82f",
+      "name": "Module Resolution Failed?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: false, error: { code: $json.importError.code, message: $json.importError.message } } }}",
+        "options": {
+          "responseCode": "={{ $json.importError.status }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        320,
+        320
+      ],
+      "id": "777c5ec4-d1e3-4cc1-8dcb-052c7f79a4cf",
+      "name": "Respond to Import Error"
     }
   ],
   "pinData": {},
@@ -283,7 +414,7 @@
       "main": [
         [
           {
-            "node": "Find Module",
+            "node": "Course Resolution Failed?",
             "type": "main",
             "index": 0
           }
@@ -305,7 +436,7 @@
       "main": [
         [
           {
-            "node": "Find Lesson",
+            "node": "Module Resolution Failed?",
             "type": "main",
             "index": 0
           }
@@ -349,7 +480,65 @@
       "main": [
         [
           {
+            "node": "Read Stored Lesson",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Stored Lesson": {
+      "main": [
+        [
+          {
+            "node": "Validate Stored Exercises",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Stored Exercises": {
+      "main": [
+        [
+          {
             "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Course Resolution Failed?": {
+      "main": [
+        [
+          {
+            "node": "Respond to Import Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find Module",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Module Resolution Failed?": {
+      "main": [
+        [
+          {
+            "node": "Respond to Import Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find Lesson",
             "type": "main",
             "index": 0
           }
@@ -357,7 +546,7 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"

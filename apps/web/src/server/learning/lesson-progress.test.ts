@@ -96,6 +96,14 @@ describe("lesson progress", () => {
     expect(progress.firestore.runTransaction).not.toHaveBeenCalled();
   });
 
+  it("never writes progress for an unavailable lesson", async () => {
+    resolveLesson.mockResolvedValue({ ...selection, lesson: null });
+    await expect(startLesson(path)).rejects.toThrow("Lesson not found");
+    await expect(submitQuizAnswers(path, ["is"])).rejects.toThrow("Lesson not found");
+    await expect(completeLessonWithoutQuiz(path)).rejects.toThrow("Lesson not found");
+    expect(progress.firestore.runTransaction).not.toHaveBeenCalled();
+  });
+
   it("rejects signed-out reads and writes before accessing Firestore or WordPress", async () => {
     session.mockResolvedValue(null);
     await expect(getUserProgress()).rejects.toThrow("Authentication required");

@@ -15,6 +15,7 @@ services:
       - wordpress_data:/var/www/html
       - ./tls:/etc/apache2/tls:ro
       - ./ssl.conf:/etc/apache2/sites-available/oi-boy-ssl.conf:ro
+      - ./mu-plugins/oi-boy-lesson-import.php:/var/www/html/wp-content/mu-plugins/oi-boy-lesson-import.php:ro
 
     entrypoint:
       - /bin/sh
