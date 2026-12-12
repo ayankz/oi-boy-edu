@@ -17,6 +17,7 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/c
   const { courseSlug, moduleSlug, lessonSlug } = await params;
   const selection = await getCourseLesson(courseSlug, moduleSlug, lessonSlug);
   if (!selection) notFound();
+  if (!selection.lesson) return <p role="status">Lesson temporarily unavailable</p>;
 
   const { course, module, lesson } = selection;
   const [modules, lessons] = await Promise.all([getModulesByCourseId(course.id), getLessons()]);

@@ -4,6 +4,8 @@ import {
   getCourses,
   getLessonBySlug,
   getLessonsByModuleId,
+  getLessons,
+  LessonUnavailableError,
   getModulesByCourseId,
 } from "@/server/wordpress/client";
 
@@ -56,6 +58,7 @@ function requestUrl(call = 0) {
 }
 
 beforeEach(() => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("WORDPRESS_API_URL", "http://10.10.1.2/");
@@ -156,14 +159,45 @@ describe("WordPress client", () => {
     { acf: { ...lesson.acf, quiz: JSON.stringify([{ ...exercise, correctAnswer: "was" }]) } },
   ])("rejects an invalid lesson response %#", async (invalidFields) => {
     fetchMock.mockResolvedValueOnce(page([{ ...lesson, ...invalidFields }]));
-    await expect(getLessonBySlug(lesson.slug)).rejects.toThrow("invalid response data");
+    await expect(getLessonBySlug(lesson.slug)).rejects.toThrow(LessonUnavailableError);
   });
 
-  it.each([undefined, null, "", "  ", "[]"])("reads an unavailable practice list as empty (%s)", async (practice) => {
+  it.each([undefined, null, "", "  ", "[]"])("rejects missing or empty practice (%s)", async (practice) => {
     fetchMock.mockResolvedValueOnce(page([{ ...lesson, acf: { ...lesson.acf, practice } }]));
-    const result = await getLessonBySlug(lesson.slug);
-    expect(result?.practice).toEqual([]);
-    expect(result?.quiz).toHaveLength(1);
+    await expect(getLessonBySlug(lesson.slug)).rejects.toThrow(LessonUnavailableError);
+  });
+
+  it("isolates multiple invalid lessons across pages and logs safe field diagnostics", async () => {
+    const bad = { ...lesson, id: 61, slug: "broken", acf: { ...lesson.acf, practice: 'malformed SECRET' } };
+    fetchMock.mockResolvedValueOnce(page([lesson, bad], 2))
+      .mockResolvedValueOnce(page([{ ...bad, id: 62, acf: { ...lesson.acf, quiz: "{}" } }, { ...lesson, id: 63 }], 2));
+    expect((await getLessons()).map(item => item.id)).toEqual([31, 63]);
+    const diagnostics = vi.mocked(console.error).mock.calls.map(([line]) => JSON.parse(String(line)));
+    expect(diagnostics).toContainEqual(expect.objectContaining({
+      event: "wordpress.lesson.invalid", lessonId: 61, slug: "broken", field: "acf.practice",
+      reason: "Expected a JSON-encoded exercise list",
+    }));
+    expect(diagnostics).toContainEqual(expect.objectContaining({ lessonId: 62, field: "acf.quiz" }));
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("SECRET");
+  });
+
+  it("keeps courses and modules available alongside a malformed lesson", async () => {
+    fetchMock.mockResolvedValueOnce(page([course])).mockResolvedValueOnce(page([modulePost]))
+      .mockResolvedValueOnce(page([lesson, { ...lesson, id: 61, acf: { ...lesson.acf, quiz: "invalid" } }]));
+    expect(await getCourses()).toHaveLength(1);
+    expect(await getModulesByCourseId(13)).toHaveLength(1);
+    expect(await getLessonsByModuleId(19)).toHaveLength(1);
+  });
+
+  it("does not turn WordPress lesson outages or bad envelopes into empty lists", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    await expect(getLessons()).rejects.toThrow("HTTP 503");
+    fetchMock.mockRejectedValueOnce(new TypeError("offline"));
+    await expect(getLessons()).rejects.toThrow("request failed");
+    fetchMock.mockResolvedValueOnce(Response.json({ error: "not a collection" }));
+    await expect(getLessons()).rejects.toThrow("invalid response data");
+    fetchMock.mockResolvedValueOnce(new Response("invalid JSON"));
+    await expect(getLessons()).rejects.toThrow("could not read JSON response");
   });
 
   it("rejects missing configuration before fetching", async () => {

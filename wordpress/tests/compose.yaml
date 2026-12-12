@@ -1,0 +1,28 @@
+# Local disposable integration environment only. Never used for deployment.
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: local-test-only
+      MYSQL_DATABASE: oi_boy_import_test
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: [CMD, mysqladmin, ping, -h, localhost, -plocal-test-only]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: root
+      WORDPRESS_DB_PASSWORD: local-test-only
+      WORDPRESS_DB_NAME: oi_boy_import_test
+    volumes:
+      - ../mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - .:/tests:ro
+      - ${OI_BOY_ACF_SOURCE:?Set OI_BOY_ACF_SOURCE to an extracted ACF plugin directory}:/var/www/html/wp-content/plugins/advanced-custom-fields:ro

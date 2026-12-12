@@ -30,6 +30,12 @@ export const LessonImportSchema = LessonContentSchema.extend({
 
     module: z.object({
         slug: z.string().min(1),
+        // Optional for legacy imports that reference an existing module.
+        // WordPress requires all three when it needs to create the module.
+        title: z.string().refine((value) => value.trim().length > 0,
+            { message: "Module title must not be blank" }).optional(),
+        description: z.string().optional(),
+        order: z.number().int().positive().optional(),
     }),
 
     lesson: z.object({

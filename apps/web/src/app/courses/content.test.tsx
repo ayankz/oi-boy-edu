@@ -16,6 +16,7 @@ import {
   getModules,
   getLessons,
   getLessonBySlug,
+  LessonUnavailableError,
   getLessonsByModuleId,
   getModulesByCourseId,
   type Lesson,
@@ -36,6 +37,7 @@ vi.mock("@/server/learning/lesson-progress", () => ({
 }));
 vi.mock("@/server/auth/session", () => ({ requirePageSession: vi.fn() }));
 vi.mock("@/server/wordpress/client", () => ({
+  LessonUnavailableError: class extends Error { constructor(readonly moduleId: unknown) { super("Lesson temporarily unavailable"); } },
   getCourseBySlug: vi.fn(),
   getCourses: vi.fn(),
   getModules: vi.fn(),
@@ -100,6 +102,25 @@ beforeEach(() => {
 });
 
 describe("course content routes", () => {
+  it("shows a safe unavailable state for direct lesson, practice and quiz requests", async () => {
+    vi.mocked(getLessonBySlug).mockRejectedValue(new LessonUnavailableError(courseModule.id));
+    for (const render of [LessonPage, PracticePage, QuizPage]) {
+      const html = renderToStaticMarkup(await render(pageProps));
+      expect(html).toContain("Lesson temporarily unavailable");
+      expect(html).not.toContain("youtube-nocookie");
+      expect(html).not.toContain("question");
+    }
+    expect(getLessonProgress).not.toHaveBeenCalled();
+    expect(startLesson).not.toHaveBeenCalled();
+  });
+
+  it("propagates WordPress outages rather than classifying them as malformed lessons", async () => {
+    vi.mocked(getLessonBySlug).mockRejectedValue(new Error("WordPress HTTP 503"));
+    await expect(LessonPage(pageProps)).rejects.toThrow("WordPress HTTP 503");
+    await expect(PracticePage(pageProps)).rejects.toThrow("WordPress HTTP 503");
+    await expect(QuizPage(pageProps)).rejects.toThrow("WordPress HTTP 503");
+  });
+
   it("links published courses through modules to lesson content", async () => {
     const catalog = renderToStaticMarkup(await CoursesPage({}));
     expect(catalog).toContain('href="/courses/beginner"');

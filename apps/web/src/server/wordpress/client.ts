@@ -6,6 +6,32 @@ export type { Course, Lesson, Module } from "@/server/wordpress/schemas";
 
 type Collection = "courses" | "modules" | "lessons";
 
+export class LessonUnavailableError extends Error {
+  constructor(readonly moduleId: unknown) {
+    super("Lesson temporarily unavailable");
+    this.name = "LessonUnavailableError";
+  }
+}
+
+function parseLesson<T>(post: unknown, schema: z.ZodType<T>) {
+  const result = schema.safeParse(post);
+  if (!result.success) {
+    const identity = z.object({ id: z.number(), slug: z.string() }).safeParse(post);
+    for (const issue of result.error.issues) {
+      console.error(JSON.stringify({
+        event: "wordpress.lesson.invalid",
+        lessonId: identity.success ? identity.data.id : null,
+        slug: identity.success ? identity.data.slug : null,
+        field: issue.path.join("."),
+        code: issue.code,
+        // Union diagnostics can embed content. Log only the schema's safe summary.
+        reason: issue.message,
+      }));
+    }
+  }
+  return result;
+}
+
 function collectionUrl(collection: Collection): URL {
   const configuredUrl = process.env.WORDPRESS_API_URL;
   if (!configuredUrl) {
@@ -46,6 +72,20 @@ async function fetchPage<T>(url: URL, schema: z.ZodType<T>) {
     const message = signal.aborted ? "request timed out" : "could not read JSON response";
     throw new Error(`${context}: ${message}`, { cause });
   });
+  // A bad collection envelope is an upstream failure, never an empty catalog.
+  if (url.pathname.endsWith("/lessons")) {
+    if (!Array.isArray(body)) throw new Error(`${context}: invalid response data`);
+    const items: T[] = [];
+    for (const post of body) {
+      const result = parseLesson(post, schema);
+      if (result.success) items.push(result.data);
+      else if (url.searchParams.has("slug")) {
+        const parent = z.object({ acf: z.object({ module: z.number().int().positive() }) }).safeParse(post);
+        throw new LessonUnavailableError(parent.success ? parent.data.acf.module : undefined);
+      }
+    }
+    return { items, totalPages: response.headers.get("X-WP-TotalPages") };
+  }
   const result = z.array(schema).safeParse(body);
   if (!result.success) {
     throw new Error(`${context}: invalid response data`, { cause: result.error });

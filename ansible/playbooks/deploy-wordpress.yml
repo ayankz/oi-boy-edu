@@ -63,7 +63,21 @@
         owner: root
         group: root
         mode: "0644"
-        
+    - name: Create WordPress MU plugins directory
+      ansible.builtin.file:
+        path: /opt/oi-boy/wordpress/mu-plugins
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Copy Oi-Boy lesson import plugin
+      ansible.builtin.copy:
+        src: ../../wordpress/mu-plugins/oi-boy-lesson-import.php
+        dest: /opt/oi-boy/wordpress/mu-plugins/oi-boy-lesson-import.php
+        owner: root
+        group: root
+        mode: "0644"
     - name: Deploy WordPress container
       community.docker.docker_compose_v2:
         project_src: /opt/oi-boy/wordpress

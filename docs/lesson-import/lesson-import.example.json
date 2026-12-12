@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "slug": "english-grammar-beginner"
+  },
+  "module": {
+    "slug": "example-grammar-module",
+    "title": "Example Grammar Module",
+    "description": "<p>An example module description.</p>",
+    "order": 16
+  },
+  "lesson": {
+    "slug": "example-grammar-lesson",
+    "title": "Example Grammar Lesson",
+    "order": 1,
+    "explanation": "<p>Use is with she.</p>"
+  },
+  "practice": [
+    {
+      "id": "example-p001",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the correct answer.",
+      "question": "She ___ ready.",
+      "options": ["is", "are"],
+      "correctAnswer": "is",
+      "explanation": "Use is with she."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "example-q001",
+      "type": "single_choice",
+      "level": "A1",
+      "instruction": "Choose the correct answer.",
+      "question": "She ___ at home.",
+      "options": ["are", "is"],
+      "correctAnswer": "is",
+      "explanation": "Use is with she."
+    }
+  ]
+}

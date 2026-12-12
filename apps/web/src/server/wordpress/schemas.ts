@@ -36,8 +36,7 @@ export const ModuleSchema = PublishedPostSchema.extend({
   order: post.acf.order,
 }));
 
-const ExerciseJsonSchema = z.string().nullish().transform((value, context): unknown => {
-  if (!value?.trim()) return [];
+const ExerciseJsonSchema = z.string().transform((value, context): unknown => {
   try {
     return JSON.parse(value);
   } catch {
@@ -48,7 +47,7 @@ const ExerciseJsonSchema = z.string().nullish().transform((value, context): unkn
     });
     return z.NEVER;
   }
-}).pipe(z.union([z.tuple([]), ExerciseListSchema]));
+}).pipe(ExerciseListSchema);
 
 export const LessonSchema = PublishedPostSchema.extend({
   acf: z.object({

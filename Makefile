@@ -404,11 +404,13 @@ import-lesson:
 		-s "oi-boy-n8n-import" \
 		-w) && \
 		test -n "$$TOKEN" && \
-		curl --fail-with-body \
-			--max-time 60 \
-			-X POST \
-			-H "Content-Type: application/json" \
-			-H "X-Oi-Boy-Token: $$TOKEN" \
-			--data-binary @"$(FILE)" \
-			$(N8N_URL)/webhook/import-lesson
-	@echo ""
+		cd $(WEB_DIR) && \
+		OI_BOY_IMPORT_TOKEN="$$TOKEN" npx --no-install tsx scripts/import-lesson.ts \
+			"$(abspath $(FILE))" "$(N8N_URL)/webhook/import-lesson"
+
+# Disposable local WordPress integration tests; never a deployment target.
+.PHONY: test-import-wordpress
+test-import-wordpress:
+	@test -n "$(OI_BOY_ACF_SOURCE)" || (echo "Set OI_BOY_ACF_SOURCE to an extracted ACF plugin directory"; exit 1)
+	docker compose -p oi-boy-import-regression -f wordpress/tests/compose.yaml up -d --wait
+	docker compose -p oi-boy-import-regression -f wordpress/tests/compose.yaml exec -T wordpress php /tests/import-regression.php

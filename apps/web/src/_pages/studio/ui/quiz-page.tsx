@@ -18,6 +18,7 @@ export default async function QuizPage({
   const { courseSlug, moduleSlug, lessonSlug } = await params;
   const selection = await getCourseLesson(courseSlug, moduleSlug, lessonSlug);
   if (!selection) notFound();
+  if (!selection.lesson) return <p role="status">Lesson temporarily unavailable</p>;
   const { lesson, course, module } = selection;
   const progress = await getLessonProgress(lesson.id).catch(() => undefined);
   const path = [courseSlug, moduleSlug, lessonSlug]
