@@ -132,7 +132,7 @@ function oi_boy_import_lesson($request) {
         $post = array('post_type' => 'lesson', 'post_title' => $data['title'],
             'post_name' => $slug, 'post_content' => $data['content'], 'post_status' => 'draft');
         if ($existing) $post['ID'] = $id;
-        $saved = wp_insert_post(wp_slash($post), true);
+        $saved = $existing ? wp_update_post(wp_slash($post), true) : wp_insert_post(wp_slash($post), true);
         if (is_wp_error($saved)) return $saved;
         $id = (int) $saved;
         foreach ($fields as $name => $key) {

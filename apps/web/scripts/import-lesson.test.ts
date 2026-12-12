@@ -1,10 +1,23 @@
-import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { LessonImportSchema } from "../src/entities/learning-content";
 import { importLesson } from "./import-lesson";
 
-const input = JSON.parse(readFileSync(new URL("../../../content/english-grammar-beginner/015-present-perfect/lesson.json", import.meta.url), "utf8"));
-input.practice[0].question = 'Say "hello" in C:\\new\\test — Māori 日本語 😀';
+const input = {
+  schemaVersion: 1,
+  course: { slug: "test-course" },
+  module: { slug: "test-module" },
+  lesson: { title: "Test lesson", slug: "test-lesson", order: 1, explanation: "<p>Test explanation.</p>" },
+  practice: [{
+    id: "test-p001", type: "single_choice", level: "A1",
+    instruction: "Choose an answer.", question: 'Say "hello" in C:\\new\\test — Māori 日本語 😀',
+    explanation: "Choose hello.", options: ["hello", "goodbye"], correctAnswer: "hello",
+  }],
+  quiz: [{
+    id: "test-q001", type: "single_choice", level: "A1",
+    instruction: "Choose an answer.", question: "Choose a greeting.",
+    explanation: "Hello is a greeting.", options: ["hello", "goodbye"], correctAnswer: "hello",
+  }],
+};
 const acknowledgement = () => ({
   success: true, operation: "update", lessonId: 61, slug: input.lesson.slug, status: "draft",
   storedExercises: { practice: JSON.stringify(LessonImportSchema.parse(input).practice), quiz: JSON.stringify(LessonImportSchema.parse(input).quiz) },
@@ -20,7 +33,7 @@ describe("lesson import receipt validation", () => {
     expect(result.storedExercises).toBeUndefined();
     expect(result.lessonId).toBe(61);
   });
-  it.each(["practice", "quiz"])("rejects invalid and valid-but-modified stored %s", async field => {
+  it.each(["practice", "quiz"] as const)("rejects invalid and valid-but-modified stored %s", async field => {
     const result = acknowledgement();
     result.storedExercises[field as "practice"] = '[{"question":"unescaped "quote""}]';
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json(result)));

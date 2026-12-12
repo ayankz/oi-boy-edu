@@ -116,6 +116,21 @@ check($denied->get_status() === 403 && $denied->get_data()['code'] === 'lesson_f
 check(request_import($adminData)->get_status() === 403 && count(oi_boy_import_matches($adminData['slug'])) === 1,
     'unauthorized draft update fails explicitly without duplicating');
 wp_set_current_user($admin);
+// An editor can reimport another author's draft without resetting editorial fields.
+$excerpt = 'Keep this editorial excerpt.';
+wp_update_post(array('ID' => $adminId, 'post_excerpt' => $excerpt));
+$editor = wp_insert_user(array('user_login' => 'editor-' . uniqid(), 'user_pass' => 'local-only', 'role' => 'editor'));
+get_user_by('id', $editor)->add_cap('oi_boy_import_content');
+wp_set_current_user($editor);
+$editorData = $adminData;
+$editorData['title'] = 'Updated by editor';
+$edited = request_import($editorData);
+check($edited->get_status() === 200 && $edited->get_data()['id'] === $adminId &&
+    $edited->get_data()['operation'] === 'update' && get_post($adminId)->post_title === $editorData['title'],
+    'authorized editor can reimport another author draft');
+check((int) get_post($adminId)->post_author === (int) $admin && get_post($adminId)->post_excerpt === $excerpt,
+    'editor reimport preserves the original author and excerpt');
+wp_set_current_user($admin);
 $privateSlug = $slug . '-private';
 $privateId = wp_insert_post(array('post_type' => 'lesson', 'post_status' => 'private',
     'post_name' => $privateSlug, 'post_title' => 'Private lesson'));
