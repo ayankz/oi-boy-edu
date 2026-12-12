@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { isCorrect, scoreExercises, type Exercise } from "@/entities/learning-content";
 import { completeLessonWithoutQuiz, getUserProgress, startLesson, submitQuizAnswers } from "@/server/learning/lesson-progress";
 
 const { session, resolveLesson, getFirestore, timestamp } = vi.hoisted(() => ({
@@ -60,6 +61,36 @@ describe("lesson progress", () => {
       completedAt: correct >= 4 ? "SERVER_TIME" : null, updatedAt: "SERVER_TIME",
     });
   });
+
+  it.each(["fill_in_the_blank", "error_correction", "sentence_transformation"] as const)(
+    "uses the same %s evaluation for Practice, Quiz review and server grading", async type => {
+      const base = { id: "text", level: "A1", instruction: "Answer", question: "Question", explanation: "Explanation" } as const;
+      const quiz: Exercise[] = [
+        { ...base, type, acceptedAnswers: ["I have finished.", "I've finished."] },
+        { ...base, id: "question", type, acceptedAnswers: ["Have you ever seen snow?"] },
+        { ...base, id: "negative", type, acceptedAnswers: ["She has not been to Astana.", "She hasn't been to Astana."] },
+        { ...base, id: "contraction", type, acceptedAnswers: ["He's finished."] },
+        { ...base, id: "ordering", type: "word_ordering", words: ["finished.", "I've"], correctOrder: ["I've", "finished."] },
+        { ...base, id: "choice", type: "single_choice", options: ["is", "has"], correctAnswer: "is" },
+      ];
+      resolveLesson.mockResolvedValue({ ...selection, lesson: { id: 9, quiz } });
+
+      const correctAnswers = ["  i’ve  finished  ", "have YOU ever seen snow", "She hasn’t been to Astana", "He’s finished", "I've finished.", "is"];
+      const wrongAnswers = ["I has finished", "Have you ever saw snow?", "She has not gone to Astana", "He is finished", "I've finished", "IS"];
+      for (const [answers, expectedScore] of [[correctAnswers, 100], [wrongAnswers, 0]] as const) {
+        const originalAnswers = [...answers];
+        const originalQuiz = structuredClone(quiz);
+        expect(quiz.map((exercise, i) => isCorrect(exercise, answers[i])))
+          .toEqual(Array(quiz.length).fill(expectedScore === 100));
+        const practiceScore = scoreExercises(quiz, answers) * 100 / quiz.length;
+        expect(practiceScore).toBe(expectedScore);
+        expect(await submitQuizAnswers(path, answers)).toBe(practiceScore);
+        expect(tx.create).toHaveBeenLastCalledWith(ref, expect.objectContaining({ quizScore: expectedScore }));
+        expect(answers).toEqual(originalAnswers);
+        expect(quiz).toEqual(originalQuiz);
+      }
+    },
+  );
 
   it("allows manual completion only for lessons without a quiz, including before start", async () => {
     await expect(completeLessonWithoutQuiz(path)).rejects.toThrow("Pass the quiz");
