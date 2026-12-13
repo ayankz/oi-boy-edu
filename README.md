@@ -6,7 +6,7 @@ Built with Next.js, Headless WordPress and Google Cloud, combining full-stack de
 
 **[Live Demo](https://oi-boy.ayan-dev.online)** · [Architecture](docs/architecture.md)
 
-[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/ayankz/oi-boy-edu/actions)
+[![CI/CD](https://github.com/ayankz/oi-boy-edu/actions/workflows/cloud-run-cd.yml/badge.svg?branch=main&event=push)](https://github.com/ayankz/oi-boy-edu/actions/workflows/cloud-run-cd.yml)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
