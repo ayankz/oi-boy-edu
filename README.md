@@ -1,49 +1,91 @@
-# Oi-Boy Edu
+# Oi-Boy Academy
 
-[![Next.js CI](https://github.com/ayankz/oi-boy-edu/actions/workflows/nextjs-ci.yml/badge.svg?branch=main&event=push)](https://github.com/ayankz/oi-boy-edu/actions/workflows/nextjs-ci.yml)
-[![Cloud Run CD](https://github.com/ayankz/oi-boy-edu/actions/workflows/cloud-run-cd.yml/badge.svg?branch=main)](https://github.com/ayankz/oi-boy-edu/actions/workflows/cloud-run-cd.yml)
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
-![React](https://img.shields.io/badge/React-19-20232A?logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-0F172A?logo=tailwindcss)
+A cloud-native educational platform for interactive, self-paced learning.
 
-Oi-Boy Edu is a learning platform. The Next.js application lives in [apps/web](apps/web).
+Built with Next.js, Headless WordPress and Google Cloud, combining full-stack development, cloud infrastructure and automated content delivery.
 
-## Run locally
+**[Live Demo](https://oi-boy.ayan-dev.online)** · [Architecture](docs/architecture.md)
+
+[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/ayankz/oi-boy-edu/actions)
+
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Google Cloud](https://img.shields.io/badge/Google_Cloud-4285F4?logo=googlecloud&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+
+## Product Preview
+
+![Auth page](docs/screenshots/login.png)
+
+| Course Catalog | Lesson |
+|---|---|
+| ![Catalog](docs/screenshots/catalog.png) | ![Lesson](docs/screenshots/lesson.png) |
+
+| Practice | Quiz |
+|---|---|
+| ![Practice](docs/screenshots/practice.png) | ![Quiz](docs/screenshots/quiz.png) |
+
+## Features
+
+- Google Sign-In and personal learning dashboard
+- Structured courses, modules and video lessons
+- Interactive exercises and quizzes
+- Server-side grading and persistent learning progress
+- Responsive desktop and mobile experience
+- Automated lesson content import
+
+## System Architecture
+
+![Google Cloud Architecture](docs/architecture.png)
+
+The platform combines serverless application hosting with self-managed CMS, database and automation services.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Application | Next.js, React, TypeScript, Tailwind CSS |
+| Content | Headless WordPress, REST API |
+| Data | MySQL, Firestore |
+| Authentication | Firebase, Identity Platform |
+| Cloud | Cloud Run, Compute Engine, VPC, Load Balancer |
+| Infrastructure | Terraform, Ansible, Docker |
+| CI/CD | GitHub Actions, Artifact Registry |
+| Automation | n8n |
+| Testing | Vitest, Playwright |
+
+## Engineering Highlights
+
+- **Cloud Architecture** — custom VPC, private VMs and network segmentation.
+- **Infrastructure as Code** — reusable Terraform modules and Ansible playbooks.
+- **Secure CI/CD** — keyless authentication through Workload Identity Federation.
+- **Automated Deployment** — immutable container images, health checks and automatic rollback.
+- **Application Architecture** — Feature-Sliced Design with enforced dependency boundaries.
+- **Cost Optimisation** — scale-to-zero and right-sized cloud resources.
+- **Content Automation** — structured lesson imports through n8n and WordPress.
+
+## Getting Started
 
 ```bash
-cd apps/web
+git clone https://github.com/ayankz/oi-boy-edu.git
+cd oi-boy-edu/apps/web
 npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-## CI
+See the [application documentation](apps/web/README.md) for environment configuration.
 
-GitHub Actions runs lint, type checking, a production build, and the `test` script when defined. Checks run on pull requests and pushes to `main`. The badge tracks push runs on `main`.
+## Documentation
 
-## Cloud Run deployment
+- [Application Architecture](docs/architecture.md)
+- [Identity and Authentication](docs/infrastructure/identity-platform.md)
+- [Design System](DESIGN.md)
+- [Technical Debt](docs/technical-debt.md)
 
-The **Cloud Run CD** workflow deploys `oi-boy-web` in `oi-boy-dev` from `main` via GitHub OIDC. Each run pushes an immutable commit-and-run tag to Artifact Registry and deploys its digest. Cloud Run checks the candidate's `/api/health` startup probe with traffic held on the previous revisions. The workflow then promotes the candidate and checks `/api/health` through the public load balancer. If promotion or that check fails, it restores the previous revision percentages and marks the run failed.
+---
 
-### One-time setup
+Designed and developed by **[Ayan Ryskozhayev](https://github.com/ayankz)**.
 
-1. In GitHub, create the `cloud-run-dev` environment. Restrict deployments to `main` and configure required reviewers with self-review disabled. Keep the environment variables unset until the approval rules are in place.
-2. Confirm that Cloud Run, Artifact Registry, IAM, IAM Service Account Credentials, and Security Token Service APIs are enabled in `oi-boy-dev`. The Terraform stack expects the existing Artifact Registry repository, Cloud Run service, and load balancer. Ensure the bootstrap image `web:v3` is available and serves `/api/health`.
-3. Set the numeric GitHub repository ID in the Terraform input `github_repository_id`. Get it with `gh api repos/ayankz/oi-boy-edu --jq .id`. Keep the input available for future plans of the dev stack.
-4. Review the Terraform plan for `infrastructure/environments/dev` and obtain approval before applying it. Terraform manages the infrastructure, startup probe, and scoped deployment identity. GitHub Actions manages the service image and traffic after provisioning.
-5. Read the Terraform output with `terraform -chdir=infrastructure/environments/dev output -json github_cloud_run_cd_variables`. Set the three values as GitHub **environment variables** in `cloud-run-dev`. The health URL must reach the app through the load balancer. The existing dev load balancer serves HTTP.
-
-After the workflow is merged and a deployment is approved, select **Actions → Cloud Run CD → Run workflow** on `main` and approve the deployment in GitHub. Wait for Next.js CI to pass for the selected commit before dispatching.
-
-### Manual rollback
-
-If a run was interrupted during promotion or automatic rollback failed, take the previous revision split from the workflow log. After approval, restore it with an account authorized to update traffic.
-
-```bash
-gcloud run services update-traffic oi-boy-web \
-  --project oi-boy-dev --region australia-southeast1 \
-  --to-revisions 'REVISION_A=80,REVISION_B=20'
-```
-
-Use the logged revision names and percentages, then verify the load balancer's `/api/health` responds with `status: ok` and `service: oi-boy-web`.
+Full-Stack Development · Cloud Engineering · DevOps · Automation

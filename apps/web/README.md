@@ -1,48 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Oi-Boy Academy — Web Application
+
+Full-stack Next.js application for interactive learning, powered by Headless WordPress and Google Cloud.
+
+## Prerequisites
+
+- Node.js 24
+- npm
+- Google Cloud CLI
+- Access to the configured Firebase and WordPress environments
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm ci
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Configure `.env.local` using the registered Firebase web application settings.
 
-## Local Firebase configuration
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase web API key |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase authentication domain |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Google Cloud project ID |
+| `AUTH_TRUSTED_ORIGIN` | Trusted application origin |
+| `WORDPRESS_API_URL` | WordPress REST API base URL |
 
-From `apps/web`, copy `.env.example` to `.env.local`. In the Firebase console for `oi-boy-dev`, open **Project settings → General → Your apps** and copy the registered web app's `apiKey` into `NEXT_PUBLIC_FIREBASE_API_KEY`. The template already sets the auth domain and project ID. Next.js embeds public Firebase settings at build time. Restart the development server after editing `.env.local`.
+For local Firebase Admin SDK access, configure Application Default Credentials:
 
-Set the server variable `AUTH_TRUSTED_ORIGIN` to the exact browser origin, including the scheme and any port, without a trailing slash. The template uses `http://localhost:3000`. Production session cookies require HTTPS.
+```bash
+gcloud auth application-default login
+```
 
-For local calls to the Admin SDK, sign in with an account that has access to `oi-boy-dev` using `gcloud auth application-default login`. The Admin SDK uses Application Default Credentials and takes its project ID from `NEXT_PUBLIC_FIREBASE_PROJECT_ID`. Firebase Authentication operations with local user credentials have [additional OAuth requirements](https://firebase.google.com/docs/admin/setup#testing_with_gcloud_end_user_credentials).
+See [Firebase Admin SDK configuration](https://firebase.google.com/docs/admin/setup#testing_with_gcloud_end_user_credentials) for additional authentication requirements.
 
-Browser Firebase initialization belongs to `src/features/authentication/api/firebase-client.ts`; other frontend slices use the authentication feature's public API. Backend services import `getFirebaseAdminApp()` from `@/server/firebase/admin`. The getters initialize their respective default apps on first use, so the existing app and checks can run without Firebase configuration.
+## Development Commands
 
-See [architecture and dependency rules](../../docs/architecture.md) for frontend slice ownership, server boundaries and examples for adding a capability.
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Create production build |
+| `npm run start` | Start production server |
+| `npm run lint` | Check code quality and architecture |
+| `npm run typecheck` | Validate TypeScript |
+| `npm run test` | Run automated tests |
+| `npm run test:visual` | Run Playwright tests |
 
-## Learn More
+## Architecture
 
-To learn more about Next.js, take a look at the following resources:
+The application follows Feature-Sliced Design principles with explicit frontend and server-side boundaries.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See [Application Architecture](../../docs/architecture.md).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+The application is containerised with Docker and deployed to Google Cloud Run through GitHub Actions.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The deployment pipeline includes automated quality checks, keyless authentication, revision health checks and automatic rollback.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See the [Project README](../../README.md) for the system architecture and technology stack.
