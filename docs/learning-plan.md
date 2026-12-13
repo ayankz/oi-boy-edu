@@ -54,8 +54,9 @@ returns an existing reusable local-date snapshot without a WordPress dependency.
 request it loads published content and runs a transaction that re-reads the latest
 plan, checks for an existing snapshot, reads that user's Progress and creates the
 day, or replaces an entirely empty snapshot from an older settings revision.
-A competing plan update or Progress write during the transaction causes Firestore
-to retry; competing generation rechecks the winning snapshot before writing.
+Firestore serializes overlapping settings/Progress writes with transaction locks
+and retries aborted transactions. Retried generation re-reads the plan, Progress
+and winning snapshot before writing.
 Once any lesson is assigned, the whole day is frozen.
 WordPress errors propagate and do not persist an empty fallback. Content uses the
 existing WordPress cache policy (60 seconds), not a new content store.
@@ -106,31 +107,94 @@ Vitest covers independent schedules/quotas, ordering, publication/hierarchy,
 Progress filtering, finished/empty courses, rest days, DST/calendar boundaries,
 input/storage validation, limits, authentication, UID isolation, revision conflicts,
 immutable assigned days, empty-day regeneration, parallel requests and upstream
-failures. Repository tests use an in-memory SDK
-boundary double with serial transactions. They do not verify Firestore's real
-retry protocol, IAM or database rules; no emulator/cloud writes are performed.
+failures. Unit repository tests use an in-memory SDK boundary double with serial
+transactions. Real SDK transaction behavior is covered separately by the Firestore
+Emulator suite below. No production/cloud database writes are performed.
 Existing WordPress client tests verify publication validation and request behavior.
 
 Next stage: expose these use cases through authenticated application interactions,
 resolve assigned IDs against current published content, join Progress for display,
 and implement/approve Dashboard changes under the mandatory UI workflow.
 
-## Required follow-up: Firestore Emulator integration testing
+## Firestore Emulator integration tests
 
-Before final persistence acceptance, add and run Firestore Emulator integration
-tests with isolated users and no production credentials. Unit tests cannot verify
-the real SDK transaction protocol. Required scenarios:
+Prerequisites: Node 24, installed web dependencies (`npm ci` in `apps/web`), and
+Java 21+ JRE/JDK on PATH or via `JAVA_HOME`. No Docker, Firebase CLI, Firebase login,
+cloud credentials or real Firebase project are needed.
 
-- Simultaneous initial/same-revision settings saves: one success, one revision
-  conflict, no lost update.
-- Competing day creation and stale-empty regeneration: one winning snapshot,
-  no overwrite or top-up once any lesson is assigned.
-- Settings and Progress writes during generation: SDK locking/retry behavior,
-  consistent re-reads, no partial writes.
-- Malformed stored plans/days/consumed Progress fields: validation failure and
-  preservation of records.
-- User path isolation and real Firestore timestamp/serialization behavior.
+From the repository root:
 
-This follow-up is recorded, not implemented or claimed as passed in this PR.
-Emulator tests do not replace production IAM/security review: the Admin SDK uses
-IAM and bypasses Firestore client security rules.
+```sh
+make test-learning-plan-firestore
+```
+
+For a JRE/JDK outside PATH:
+
+```sh
+JAVA_HOME=/absolute/path/to/java-home make test-learning-plan-firestore
+```
+
+The Makefile invokes `npm run test:firestore`. The Node runner downloads the official
+Firestore Emulator 1.22.0 JAR on first use (~130 MiB), verifies its pinned SHA-256
+from [Firebase's emulator manifest](https://github.com/firebase/firebase-tools/blob/master/src/emulator/downloadableEmulatorInfo.json)
+and caches it under `apps/web/node_modules/.cache/firestore-emulator`. Subsequent
+runs reuse the verified binary and need no network download. No dependencies are
+added. The runner starts just Firestore on a dynamically allocated loopback port,
+waits for its readiness, runs the separate Vitest config and stops the Java process
+on success, failure or interrupt. It never connects to an existing emulator or
+imports/exports any database. Data is in memory and discarded on emulator shutdown.
+Failure logs remain at the temporary `emulator.log` path printed by the runner.
+
+For an 8 GB MacBook, the Java heap is capped at 512 MiB (initial 64 MiB, two active
+processors), Node worker heaps at 512 MiB, and Vitest uses a single worker and
+sequential test files. Concurrent cases use only two or three SDK operations.
+These are heap limits, not a guarantee of total RSS. Java was downloaded to `/tmp`
+for local verification; no system Java installation was changed.
+
+### Production protection and isolation
+
+- The runner passes a minimal child environment, discarding inherited Firebase,
+  credential and proxy configuration. It does not load `.env.local`.
+- The only allowed project is `demo-oi-boy-learning-plan`, with no live resources
+  ([Firebase demo project guidance](https://firebase.google.com/docs/emulator-suite/connect_firestore)).
+- Each run gets a random `learning-plan-test-<24 hex digits>` named database and
+  each case gets unique user IDs. Neither `(default)` nor an existing test database
+  is reused. No database clearing endpoint is used.
+- The config/setup validate project, database and a literal `127.0.0.1:<port>`
+  emulator host **before any SDK client exists**. Missing/nonlocal hosts, real
+  project IDs or cloud credential/Firebase settings throw immediately.
+- SDK clients explicitly set that demo project, named database, loopback host and
+  `ssl: false`. There is no cloud fallback or production Firebase initializer;
+  importing the application's ADC initializer from this suite throws. SDK emulator
+  mode uses the emulator's owner token, not cloud authentication.
+- `npm test` excludes `integration/**`; directly running the emulator config without
+  its safe environment fails instead of skipping tests or defaulting to cloud.
+
+### Coverage and results
+
+The suite has **29 passing cases** (16 real repository/transaction cases and 13
+environment guard cases), separate from the 230 unit tests. It verifies:
+
+| Scenario | Evidence |
+| --- | --- |
+| Concurrent initial and same-revision saves | Two real clients read the same revision through a barrier; one saves, the other reports `PlanRevisionConflictError`; callback count proves actual SDK retries after emulator contention |
+| Concurrent daily generation | All callers return the same persisted assignment; one daily document and real server Timestamp |
+| Concurrent stale-empty regeneration | One winning replacement; completing lessons or editing settings cannot change its assigned list or document update time |
+| All-empty per-course day | Content changes alone do not refill it; a new settings revision permits generation |
+| Settings/Progress writes during generation | A coordinated real batch overlaps a transaction that has already read settings/Progress; the day reflects a consistent old or new snapshot, never mixed state, and later requests preserve it |
+| Invalid stored settings/days/Progress | Reads/generation fail; corrupt documents and stale empty snapshots retain their data/update time; no partial daily document is created |
+| User isolation | Different users keep independent plans, Progress and assignments in the same test database |
+| Rollback/serialization | Failed transaction leaves no pending write; real Firestore Timestamps round-trip and stored documents contain expected fields |
+| Production guard | Missing/remote emulator host, non-demo project, default database and credential settings are rejected before SDK construction |
+
+Only the `server-only` import marker is stubbed. Transaction methods are observed
+and gated for controlled interleavings but delegate to the real SDK/emulator;
+no synthetic conflict errors or mocked Firestore storage are used. Catalog fixtures
+exist only in tests. The suite exercises the repository boundary, not a live
+WordPress server or a Firebase Auth session. Existing unit tests cover application
+session enforcement and service orchestration.
+
+The existing GitHub Actions web job installs Java 21 and runs the same Makefile
+target after its normal checks. This adds no cloud database or other infrastructure.
+Emulator results do not establish production IAM, index or client-rule correctness:
+the Admin SDK uses IAM and bypasses Firestore client security rules.

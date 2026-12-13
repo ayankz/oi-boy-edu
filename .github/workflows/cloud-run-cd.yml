@@ -46,6 +46,15 @@ jobs:
       - run: npm run build
       - run: npm run test --if-present
 
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Firestore Emulator integration tests
+        run: make -C ../.. test-learning-plan-firestore
+        timeout-minutes: 5
+
   deploy:
     name: Deploy to Cloud Run
     needs: web

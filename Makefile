@@ -33,6 +33,11 @@ test-visual-update:
 test-visual-report:
 	cd $(WEB_DIR) && npm run test:visual:report
 
+# Local, disposable Firestore only; no Docker or cloud credentials.
+.PHONY: test-learning-plan-firestore
+test-learning-plan-firestore:
+	cd $(WEB_DIR) && npm run test:firestore
+
 REGISTRY := $(REGION)-docker.pkg.dev/$(PROJECT)/oi-boy
 TAG ?= latest
 
@@ -111,6 +116,8 @@ help:
 	@echo ""
 	@echo "Content:"
 	@echo "  make import-lesson FILE=path/to/lesson.json"
+	@echo "Tests:"
+	@echo "  make test-learning-plan-firestore (Java 21+, local emulator only)"
 # ==========================================
 # Google Cloud
 # ==========================================
