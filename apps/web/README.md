@@ -29,7 +29,7 @@ Configure `.env.local` using the registered Firebase web application settings.
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase authentication domain |
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Google Cloud project ID |
 | `AUTH_TRUSTED_ORIGIN` | Trusted application origin |
-| `WORDPRESS_API_URL` | WordPress REST API base URL |
+| `WORDPRESS_API_URL` | WordPress site base URL (e.g. `https://cms.ayan-dev.online`, without `/wp-json/wp/v2`) |
 
 For local Firebase Admin SDK access, configure Application Default Credentials:
 
