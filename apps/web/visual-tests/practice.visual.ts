@@ -18,6 +18,21 @@ test("practice supports five question types and returns to the lesson", async ({
       page.getByRole("heading", { name: q.instruction, exact: true }),
     ).toBeVisible();
     await expectExerciseTypography(page);
+    const controls = page.getByRole("complementary", { name: "Practice controls" });
+    await expect(controls).toBeVisible();
+    await expect(page.getByRole("button", { name: "Check answer" })).toHaveCount(1);
+    await expect(controls.getByRole("button", { name: "Check answer" })).toBeDisabled();
+    await expect(controls.locator("summary")).toHaveText("Hint");
+    await expect(page.getByRole("img", { name: "Spray can trophy" })).toHaveCount(0);
+    const poster = (await page.locator("form article").boundingBox())!;
+    const sidebar = (await controls.boundingBox())!;
+    if (info.project.name === "desktop") {
+      expect(sidebar.x).toBeGreaterThanOrEqual(poster.x + poster.width);
+      expect(Math.abs(sidebar.y - poster.y)).toBeLessThan(1);
+    } else {
+      expect(sidebar.y).toBeGreaterThanOrEqual(poster.y + poster.height);
+      expect(Math.abs(sidebar.width - poster.width)).toBeLessThan(1);
+    }
     await expect(
       page.getByRole("button", { name: "Check answer" }),
     ).toBeDisabled();
@@ -48,7 +63,9 @@ test("practice supports five question types and returns to the lesson", async ({
         await page
           .getByRole("textbox")
           .fill(wrong ? "wrong answer" : q.acceptedAnswers![0]);
-      await page.getByRole("button", { name: "Check answer" }).click();
+      if (q.type === "fill_in_the_blank")
+        await page.getByRole("textbox").press("Enter");
+      else await controls.getByRole("button", { name: "Check answer" }).click();
     }
     await answer(true);
     await expect(page.getByRole("status")).toHaveText(q.explanation);
@@ -75,7 +92,7 @@ test("practice supports five question types and returns to the lesson", async ({
     await expect(
       page.getByRole("heading", { name: "Correct!", exact: true }),
     ).toBeVisible();
-    await page
+    await controls
       .getByRole("button", {
         name:
           index === questions.length - 1 ? "Finish practice" : "Next question",
@@ -83,6 +100,7 @@ test("practice supports five question types and returns to the lesson", async ({
       .click();
   }
   await expect(page.getByRole("status")).toHaveText("Score: 5 / 5");
+  await expect(page.getByRole("complementary", { name: "Practice controls" })).toHaveCount(0);
   await page.getByRole("link", { name: "Back to Lesson" }).click();
   await expect(page).toHaveURL(new RegExp(lesson + "$"));
 });

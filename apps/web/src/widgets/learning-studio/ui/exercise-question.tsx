@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { expectedAnswers, isCorrect } from "@/entities/learning-content";
 import type { Exercise } from "@/entities/learning-content";
-import { paper, primary } from "./studio-layout";
+import { StudioSidebar, StudioWorkspace, paper, primary } from "./studio-layout";
 
 const labels = {
   single_choice: "Single Choice",
@@ -85,17 +85,8 @@ export function ExerciseQuestion({
       }
     />
   );
-  return (
-    <form
-      className="grid gap-4 font-exercise normal-case lg:gap-6"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!answer.trim()) return;
-        if (quiz?.disabled) return;
-        if (quiz || checked) advance(answer);
-        else setChecked(true);
-      }}
-    >
+  const content = (
+    <>
       <article className="charcoal-speckle relative overflow-hidden rounded-lg border border-charcoal-soft bg-inverse-surface p-4 text-inverse-on-surface lg:p-8">
         <svg
           className="pointer-events-none absolute right-0 bottom-0 hidden h-10 w-36 lg:block"
@@ -128,18 +119,12 @@ export function ExerciseQuestion({
         </div>
         <h1
           tabIndex={quiz ? -1 : undefined}
-          className={
-            "relative mb-2 text-exercise-instruction-mobile lg:text-exercise-instruction" +
-            (quiz ? "" : " text-brand-orange")
-          }
+          className="relative mb-2 text-exercise-instruction-mobile text-brand-orange lg:text-exercise-instruction"
         >
           {exercise.instruction}
         </h1>
         <div
-          className={
-            "relative wrap-anywhere text-exercise-question-mobile lg:text-exercise-question" +
-            (quiz ? " text-brand-orange" : "")
-          }
+          className="relative wrap-anywhere text-exercise-question-mobile text-inverse-on-surface lg:text-exercise-question"
         >
           {inline ? (
             <>
@@ -150,7 +135,7 @@ export function ExerciseQuestion({
           ) : !quiz && exercise.type === "single_choice" && blank ? (
             <>
               {exercise.question.slice(0, blank.index)}
-              <span className="inline-block min-w-14 border-b-4 border-brand-orange text-center text-brand-orange">
+              <span className="inline-block min-w-14 border-b-4 border-brand-orange text-center">
                 {answer || " "}
               </span>
               {exercise.question.slice(blank.index! + blank[0].length)}
@@ -297,12 +282,6 @@ export function ExerciseQuestion({
           </label>
         )
       )}
-      {!quiz && (
-        <details className={paper}>
-          <summary className="cursor-pointer font-semibold">Hint</summary>
-          <p>{exercise.hint?.trim() || fallbackHints[exercise.type]}</p>
-        </details>
-      )}
       {checked && (
         <section
           className={
@@ -328,19 +307,48 @@ export function ExerciseQuestion({
           </div>
         </section>
       )}
-      {quiz ? (
-        quiz.footer
-      ) : (
-        <div className="flex justify-end">
-          <button className={primary} type="submit" disabled={!answer.trim()}>
-            {checked
-              ? last
-                ? "Finish practice"
-                : "Next question"
-              : "Check answer"}
-          </button>
-        </div>
-      )}
+      {quiz?.footer}
+    </>
+  );
+  return (
+    <form
+      className="min-w-0 font-exercise normal-case"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!answer.trim()) return;
+        if (quiz?.disabled) return;
+        if (quiz || checked) advance(answer);
+        else setChecked(true);
+      }}
+    >
+      <StudioWorkspace
+        sidebar={!quiz && (
+          <StudioSidebar label="Practice controls">
+            <h2 className="text-title-lg">Practice</h2>
+            <details className="rounded border border-outline-variant bg-surface-container-low p-3">
+              <summary className="min-h-11 cursor-pointer content-center font-semibold">
+                Hint
+              </summary>
+              <p className="mt-2 wrap-anywhere text-body-lg">
+                {exercise.hint?.trim() || fallbackHints[exercise.type]}
+              </p>
+            </details>
+            <button
+              className={primary + " w-full"}
+              type="submit"
+              disabled={!answer.trim()}
+            >
+              {checked
+                ? last
+                  ? "Finish practice"
+                  : "Next question"
+                : "Check answer"}
+            </button>
+          </StudioSidebar>
+        )}
+      >
+        {content}
+      </StudioWorkspace>
     </form>
   );
 }

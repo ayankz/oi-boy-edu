@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { ReactNode } from "react";
 import "./quiz-symbols.css";
 
@@ -12,6 +11,49 @@ export const paper =
   "rounded-lg border border-outline-variant bg-surface-bright p-4 lg:p-6";
 export const primary =
   "min-h-11 rounded bg-primary-container px-5 py-2 text-label-lg text-on-primary-container hover:bg-primary disabled:bg-surface-dim disabled:text-outline disabled:opacity-70";
+
+export function StudioSidebar({
+  label,
+  desktopOnly = false,
+  children,
+}: {
+  label: string;
+  desktopOnly?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <aside
+      aria-label={label}
+      className={
+        paper + " min-w-0 space-y-4" + (desktopOnly ? " hidden lg:block" : "")
+      }
+    >
+      {children}
+    </aside>
+  );
+}
+
+// The same columns and stacking rule serve Quiz overview and Practice controls.
+// Practice keeps this workspace inside its form so Enter and submit still work.
+export function StudioWorkspace({
+  children,
+  sidebar,
+}: {
+  children: ReactNode;
+  sidebar?: ReactNode;
+}) {
+  const content = (
+    <section className="grid min-w-0 gap-4 lg:gap-6">{children}</section>
+  );
+  return sidebar ? (
+    <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
+      {content}
+      {sidebar}
+    </div>
+  ) : (
+    content
+  );
+}
 
 export function StudioLayout({
   lessonHref,
@@ -111,38 +153,11 @@ export function StudioLayout({
       <main
         className={
           fullWidth
-            ? "mx-auto grid max-w-[1000px] gap-8 p-4 md:p-6 lg:p-8"
-            : "mx-auto grid max-w-workspace items-start gap-8 p-4 md:p-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:p-8"
+            ? "mx-auto max-w-[1000px] p-4 md:p-6 lg:p-8"
+            : "mx-auto max-w-workspace p-4 md:p-6 lg:p-8"
         }
       >
-        <section className="grid min-w-0 gap-4 lg:gap-6">{children}</section>
-        {overview ?? (
-          <aside
-            aria-label="Studio Guide"
-            className={paper + " hidden space-y-3 lg:block"}
-          >
-            <Image
-              src="/studio-trophy.jpg"
-              width={1024}
-              height={1024}
-              alt="Spray can trophy"
-              className="h-48 w-full rounded-lg border border-outline-variant object-cover"
-            />
-            <h2 className="font-headline text-headline-md">Practice vs Quiz</h2>
-            {[
-              ["Practice Mode", "Check each answer and read its explanation."],
-              ["Quiz Mode", "Review your answers and score after submission."],
-            ].map(([title, body]) => (
-              <div
-                className="rounded border border-outline-variant bg-surface-container-low p-3 text-body-md"
-                key={title}
-              >
-                <strong className="text-label-md">{title}</strong>
-                <p>{body}</p>
-              </div>
-            ))}
-          </aside>
-        )}
+        <StudioWorkspace sidebar={overview}>{children}</StudioWorkspace>
       </main>
     </div>
   );

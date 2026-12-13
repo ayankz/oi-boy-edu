@@ -21,6 +21,13 @@ test("quiz preserves answers, defers feedback, retries submission and reviews re
   await page.goto(lesson);
   await page.getByRole("link", { name: "Quiz", exact: true }).click();
   await expect(page).toHaveURL(/\/studio\/.*\/quiz$/);
+  const overview = page.getByRole("complementary", { name: "Quiz Overview", includeHidden: true });
+  if (info.project.name === "desktop") {
+    await expect(overview).toBeVisible();
+    await expect(overview.getByRole("navigation", { name: "Quiz questions" }).getByRole("button")).toHaveCount(questions.length);
+    await expect(overview.getByText("Pass Target: 80% (4 / 5)")).toBeVisible();
+  } else await expect(overview).toBeHidden();
+  await expect(page.getByRole("complementary", { name: "Practice controls" })).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Previous", exact: true }),
   ).toBeDisabled();

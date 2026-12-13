@@ -8,6 +8,7 @@ import type { Exercise } from "@/entities/learning-content";
 import { ExerciseQuestion } from "./exercise-question";
 import {
   StudioLayout,
+  StudioSidebar,
   paper,
   primary,
   type StudioContext,
@@ -85,13 +86,8 @@ export function Quiz({
       current={exercises.length ? (finished ? exercises.length : index + 1) : 0}
       total={exercises.length}
       overview={
-        finished || !exercises.length ? (
-          <></>
-        ) : (
-          <aside
-            aria-label="Quiz Overview"
-            className={paper + " hidden space-y-4 lg:block"}
-          >
+        finished || !exercises.length ? null : (
+          <StudioSidebar label="Quiz Overview" desktopOnly>
             <h2 className="font-headline text-headline-md">
               {exercises.length}-Question Quiz
             </h2>
@@ -117,7 +113,7 @@ export function Quiz({
               Pass Target: 80% ({Math.ceil(exercises.length * 0.8)} /{" "}
               {exercises.length})
             </p>
-          </aside>
+          </StudioSidebar>
         )
       }
     >
