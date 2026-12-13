@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import questions from "./fixtures/practice.json";
+import { expectExerciseTypography } from "./exercise-typography";
 
 const lesson = "/courses/grammar-foundations/getting-started/everyday-phrases";
 
@@ -86,6 +87,7 @@ test("quiz preserves answers, defers feedback, retries submission and reviews re
     await expect(
       page.getByRole("heading", { name: question.instruction, exact: true }),
     ).toBeVisible();
+    await expectExerciseTypography(page);
     await expect(page.locator("details")).toHaveCount(0);
     await expect(
       page.getByRole("region", { name: "Answer review" }),
@@ -104,6 +106,7 @@ test("quiz preserves answers, defers feedback, retries submission and reviews re
           .first()
           .click();
     } else await page.getByRole("textbox").fill(question.acceptedAnswers![0]);
+    await capture("quiz-" + question.type);
     await expect(
       page.getByText(question.explanation, { exact: true }),
     ).toHaveCount(0);

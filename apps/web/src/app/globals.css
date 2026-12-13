@@ -123,6 +123,27 @@
   --text-label-sm--font-weight: 600;
   --text-label-sm--letter-spacing: 0.4px;
 
+  /* Educational content, shared by every Practice and Quiz exercise. */
+  --text-exercise-instruction: 20px;
+  --text-exercise-instruction--line-height: 28px;
+  --text-exercise-instruction--font-weight: 600;
+  --text-exercise-instruction--letter-spacing: 0px;
+
+  --text-exercise-instruction-mobile: 16px;
+  --text-exercise-instruction-mobile--line-height: 24px;
+  --text-exercise-instruction-mobile--font-weight: 600;
+  --text-exercise-instruction-mobile--letter-spacing: 0px;
+
+  --text-exercise-question: 36px;
+  --text-exercise-question--line-height: 44px;
+  --text-exercise-question--font-weight: 700;
+  --text-exercise-question--letter-spacing: 0px;
+
+  --text-exercise-question-mobile: 24px;
+  --text-exercise-question-mobile--line-height: 32px;
+  --text-exercise-question-mobile--font-weight: 700;
+  --text-exercise-question-mobile--letter-spacing: 0px;
+
   /* Motion */
   --motion-state-change: 120ms ease-out;
   --motion-surface-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
@@ -184,6 +205,7 @@
   --font-label: var(--oi-body), sans-serif;
   --font-title: var(--oi-body), sans-serif;
   --font-mono: var(--oi-mono), monospace;
+  --font-exercise: var(--oi-exercise), sans-serif;
 }
 
 body {
