@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import questions from "./fixtures/practice.json";
+import { expectExerciseTypography } from "./exercise-typography";
 
 test("practice supports five question types and returns to the lesson", async ({
   page,
@@ -16,6 +17,7 @@ test("practice supports five question types and returns to the lesson", async ({
     await expect(
       page.getByRole("heading", { name: q.instruction, exact: true }),
     ).toBeVisible();
+    await expectExerciseTypography(page);
     await expect(
       page.getByRole("button", { name: "Check answer" }),
     ).toBeDisabled();

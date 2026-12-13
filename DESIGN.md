@@ -33,7 +33,7 @@ Use primary for orange text on light paper, primary-container for CTAs and activ
 
 ## Typography
 
-Permanent Marker 400 is for display and expressive headings; Recursive 400/600/700 for titles, body, navigation and labels; Source Code Pro 500/600 for codes and tabular figures. Fallbacks are sans-serif and monospace respectively. Values below are size / line height / weight / letter spacing, in pixels.
+Permanent Marker 400 is for display and expressive brand headings; Recursive 400/600/700 for titles, body, navigation and labels; Source Code Pro 500/600 for codes and tabular figures. Nunito Sans 400/600/700 is for educational content in Practice and Quiz exercises, including instructions, questions, answers, hints and explanations. Fallbacks are sans-serif and monospace respectively. Values below are size / line height / weight / letter spacing, in pixels.
 
 | Token | Family | Values |
 |---|---|---|
@@ -49,6 +49,14 @@ Permanent Marker 400 is for display and expressive headings; Recursive 400/600/7
 | label-lg | Recursive | 14 / 20 / 600 / 0.1 |
 | label-md | Recursive | 12 / 16 / 600 / 0.2 |
 | label-sm | Source Code Pro | 11 / 16 / 600 / 0.4 |
+| exercise-instruction | Nunito Sans | 20 / 28 / 600 / 0 |
+| exercise-instruction-mobile | Nunito Sans | 16 / 24 / 600 / 0 |
+| exercise-question | Nunito Sans | 36 / 44 / 700 / 0 |
+| exercise-question-mobile | Nunito Sans | 24 / 32 / 700 / 0 |
+
+All five exercise types in both Practice and Quiz use the existing shared `ExerciseQuestion` widget and these tokens. Use compact mobile sizes below `lg` (1024px), including tablet, and desktop sizes from `lg`, matching the Studio layout breakpoint. Inline answer fields and error-correction words inherit the question typography. Preserve original content capitalization; do not apply uppercase transforms or a brush font to educational content. Retain existing semantic colors, backgrounds, textures and decoration, including the differing Practice and Quiz text colors.
+
+This typography revision follows the explicit Nunito Sans requirement and the attached readability reference. It supersedes the brush typography in the original AYA-105/AYA-106 Stitch screens and the reference image's Inter recommendation. Brand headings outside the exercise retain their existing fonts.
 
 ## Spacing, dimensions and shape
 

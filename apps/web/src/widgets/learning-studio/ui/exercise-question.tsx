@@ -87,7 +87,7 @@ export function ExerciseQuestion({
   );
   return (
     <form
-      className="grid gap-4 lg:gap-6"
+      className="grid gap-4 font-exercise normal-case lg:gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!answer.trim()) return;
@@ -129,18 +129,16 @@ export function ExerciseQuestion({
         <h1
           tabIndex={quiz ? -1 : undefined}
           className={
-            quiz
-              ? "relative mb-2 font-headline text-headline-sm lg:text-headline-lg"
-              : "relative mb-2 font-headline text-headline-sm text-brand-orange lg:text-headline-md"
+            "relative mb-2 text-exercise-instruction-mobile lg:text-exercise-instruction" +
+            (quiz ? "" : " text-brand-orange")
           }
         >
           {exercise.instruction}
         </h1>
         <div
           className={
-            quiz
-              ? "relative text-title-md text-brand-orange lg:text-title-lg"
-              : "relative font-headline text-headline-md lg:text-headline-lg"
+            "relative wrap-anywhere text-exercise-question-mobile lg:text-exercise-question" +
+            (quiz ? " text-brand-orange" : "")
           }
         >
           {inline ? (
@@ -232,7 +230,7 @@ export function ExerciseQuestion({
                 />
                 <span
                   aria-hidden="true"
-                  className={`grid size-8 shrink-0 place-items-center rounded font-headline lg:size-9 ${active ? (checked && !correct ? "bg-error text-on-error" : "bg-primary-container text-on-primary-container") : "bg-surface-container"}`}
+                  className={`grid size-8 shrink-0 place-items-center rounded font-bold lg:size-9 ${active ? (checked && !correct ? "bg-error text-on-error" : "bg-primary-container text-on-primary-container") : "bg-surface-container"}`}
                 >
                   {String.fromCharCode(65 + i)}
                 </span>
@@ -274,7 +272,7 @@ export function ExerciseQuestion({
       ) : exercise.type === "word_ordering" ? (
         <fieldset disabled={disabled} className={paper}>
           <legend className="sr-only">Word bank</legend>
-          <h2 className="mb-2 font-headline text-headline-sm">Word Bank</h2>
+          <h2 className="mb-2 text-exercise-instruction-mobile lg:text-exercise-instruction">Word Bank</h2>
           {exercise.words.map((word, i) => (
             <button
               type="button"
@@ -289,7 +287,7 @@ export function ExerciseQuestion({
         </fieldset>
       ) : (
         !inline && (
-          <label className={paper + " font-headline text-headline-sm"}>
+          <label className={paper + " text-exercise-instruction-mobile lg:text-exercise-instruction"}>
             {exercise.type === "error_correction"
               ? "Corrected sentence"
               : exercise.type === "sentence_transformation"
@@ -313,7 +311,7 @@ export function ExerciseQuestion({
         >
           <h2
             className={
-              "font-headline text-headline-sm " +
+              "text-exercise-instruction-mobile lg:text-exercise-instruction " +
               (correct ? "text-primary" : "text-error")
             }
           >
