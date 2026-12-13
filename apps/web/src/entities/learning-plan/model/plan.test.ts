@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateDailyPlan, localDay, PlanSettingsSchema, type LearningPlan, type PlanCatalog } from "./plan";
+import { generateDailyPlan, localDay, PlanSettingsSchema, LearningPlanSchema, DailyPlanSchema, CompletionSchema, canReuseDailyPlan, type LearningPlan, type PlanCatalog } from "./plan";
 
 const plan: LearningPlan = {
   schemaVersion: 1, revision: 2, timeZone: "Pacific/Auckland",
@@ -22,6 +22,35 @@ const catalog: PlanCatalog = {
 const monday = new Date("2026-12-13T12:00:00Z");
 
 describe("personal learning schedule", () => {
+  it("accepts exactly 20 courses and 10 lessons per course, rejects either limit plus one", () => {
+    const courses = Array.from({ length: 20 }, (_, index) => ({ courseId: index + 1, weekdays: [1], lessonsPerDay: 10 }));
+    expect(PlanSettingsSchema.parse({ timeZone: "UTC", courses }).courses).toHaveLength(20);
+    expect(PlanSettingsSchema.safeParse({ timeZone: "UTC", courses: [...courses, { ...courses[0], courseId: 21 }] }).success).toBe(false);
+    expect(PlanSettingsSchema.safeParse({ timeZone: "UTC", courses: [{ ...courses[0], lessonsPerDay: 11 }] }).success).toBe(false);
+    expect(LearningPlanSchema.safeParse({ ...plan, courses: [...courses, { ...courses[0], courseId: 21 }] }).success).toBe(false);
+    const day = generateDailyPlan(plan, catalog, [], monday);
+    expect(DailyPlanSchema.safeParse({ ...day, courses: [{ courseId: 1, lessons: Array.from({ length: 11 }, (_, i) => ({ moduleId: 11, lessonId: i + 1 })) }] }).success).toBe(false);
+    expect(DailyPlanSchema.safeParse({ ...day, courses: Array.from({ length: 21 }, (_, i) => ({ courseId: i + 1, lessons: [] })) }).success).toBe(false);
+  });
+
+  it("validates stored record uniqueness and strips unused storage metadata", () => {
+    const day = generateDailyPlan(plan, catalog, [], monday);
+    expect(LearningPlanSchema.parse({ ...plan, updatedAt: "metadata" })).toEqual(plan);
+    expect(DailyPlanSchema.parse({ ...day, createdAt: "metadata" })).toEqual(day);
+    expect(CompletionSchema.parse({ courseId: 1, moduleId: 11, lessonId: 101, status: "completed", quizScore: 100 }))
+      .toEqual({ courseId: 1, moduleId: 11, lessonId: 101, status: "completed" });
+    expect(DailyPlanSchema.safeParse({ ...day, courses: [day.courses[0], day.courses[0]] }).success).toBe(false);
+    expect(DailyPlanSchema.safeParse({ ...day, courses: [{ ...day.courses[0], lessons: [day.courses[0].lessons[0], day.courses[0].lessons[0]] }] }).success).toBe(false);
+  });
+
+  it("never reuses stale empty days, and never replaces any nonempty day", () => {
+    const day = generateDailyPlan(plan, catalog, [], monday);
+    const empty = { ...day, courses: [{ courseId: 1, lessons: [] }] };
+    expect(canReuseDailyPlan(empty, plan)).toBe(true);
+    expect(canReuseDailyPlan(empty, { ...plan, revision: 3 })).toBe(false);
+    expect(canReuseDailyPlan(day, { ...plan, revision: 3 })).toBe(true);
+  });
+
   it("uses each course's weekdays/quota and canonical module/lesson order with ID tie breaks", () => {
     const original = structuredClone(catalog);
     expect(generateDailyPlan(plan, catalog, [], monday)).toEqual({

@@ -10,21 +10,45 @@ export const PlanSettingsSchema = z.strictObject({
     courseId: id,
     weekdays: z.array(z.number().int().min(1).max(7)).min(1).max(7)
       .refine(days => new Set(days).size === days.length, "Duplicate weekday"),
-    lessonsPerDay: z.number().int().min(1).max(100),
-  })).max(100).refine(courses => new Set(courses.map(course => course.courseId)).size === courses.length,
+    lessonsPerDay: z.number().int().min(1).max(10),
+  })).max(20).refine(courses => new Set(courses.map(course => course.courseId)).size === courses.length,
     "Duplicate course"),
 });
 
 export type PlanSettings = z.infer<typeof PlanSettingsSchema>;
-export type LearningPlan = PlanSettings & { schemaVersion: 1; revision: number };
-export type AssignedLesson = { moduleId: number; lessonId: number };
-export type DailyPlan = {
-  schemaVersion: 1;
-  date: string;
-  timeZone: string;
-  planRevision: number;
-  courses: { courseId: number; lessons: AssignedLesson[] }[];
-};
+export const ExpectedRevisionSchema = z.number().int().nonnegative();
+// Stored records include server timestamps; validate domain fields and strip metadata.
+export const LearningPlanSchema = PlanSettingsSchema.extend({
+  schemaVersion: z.literal(1), revision: id,
+}).strip();
+export const DailyPlanSchema = z.object({
+  schemaVersion: z.literal(1),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
+    const parsed = new Date(`${value}T00:00:00Z`);
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  }, "Invalid calendar date"),
+  timeZone: PlanSettingsSchema.shape.timeZone,
+  planRevision: id,
+  courses: z.array(z.object({
+    courseId: id,
+    lessons: z.array(z.object({ moduleId: id, lessonId: id })).max(10),
+  })).max(20),
+}).refine(day => new Set(day.courses.map(course => course.courseId)).size === day.courses.length,
+  "Duplicate course").refine(day => {
+    const lessons = day.courses.flatMap(course => course.lessons.map(lesson => lesson.lessonId));
+    return new Set(lessons).size === lessons.length;
+  }, "Duplicate lesson");
+// Validate only fields consumed by scheduling. Progress storage and writes stay unchanged.
+export const CompletionSchema = z.object({
+  courseId: id, moduleId: id, lessonId: id, status: z.enum(["in_progress", "completed"]),
+});
+export type LearningPlan = z.infer<typeof LearningPlanSchema>;
+export type DailyPlan = z.infer<typeof DailyPlanSchema>;
+export type AssignedLesson = DailyPlan["courses"][number]["lessons"][number];
+
+export function canReuseDailyPlan(day: DailyPlan, plan: LearningPlan) {
+  return day.courses.some(course => course.lessons.length > 0) || day.planRevision === plan.revision;
+}
 
 // Structural inputs keep domain slices independent of content/progress entities.
 export type PlanCatalog = {
