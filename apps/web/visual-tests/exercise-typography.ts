@@ -24,8 +24,11 @@ export async function expectExerciseTypography(page: Page) {
   await expect(instruction).toHaveCSS("font-weight", "600");
   await expect(question).toHaveCSS("font-size", desktop ? "36px" : "24px");
   await expect(question).toHaveCSS("font-weight", "700");
+  await expect(instruction).toHaveCSS("color", "rgb(226, 113, 34)");
+  await expect(question).toHaveCSS("color", "rgb(246, 240, 236)");
   for (const control of await question.locator("input, button").all()) {
     await expect(control).toHaveCSS("font-size", desktop ? "36px" : "24px");
     await expect(control).toHaveCSS("font-family", /Nunito Sans/);
+    await expect(control).toHaveCSS("color", "rgb(246, 240, 236)");
   }
 }

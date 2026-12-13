@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type ReactNode } from "react";
+import { LessonStageTabs } from "./lesson-stage-tabs";
 
 export function LessonWorkspace({
   title,
@@ -23,26 +24,7 @@ export function LessonWorkspace({
         <p className="text-label-md text-primary">Current Lesson</p>
         <h1 className="font-headline text-headline-md">{title}</h1>
       </header>
-      <nav
-        aria-label="Lesson stages"
-        className="mb-4 grid grid-cols-3 gap-2 border-b border-outline-variant pb-3 sm:flex"
-      >
-        <span
-          aria-current="step"
-          className="min-h-11 rounded bg-inverse-surface px-2 py-2 text-center text-label-md text-inverse-on-surface sm:px-4 sm:text-label-lg"
-        >
-          Explanation
-        </span>
-        {(["Practice", "Quiz"] as const).map((item) => (
-          <Link
-            key={item}
-            href={item === "Practice" ? practiceHref : quizHref}
-            className="min-h-11 rounded border border-outline-variant bg-surface-container-low px-2 py-2 text-center text-label-md sm:px-4 sm:text-label-lg"
-          >
-            {item}
-          </Link>
-        ))}
-      </nav>
+      <LessonStageTabs practiceHref={practiceHref} quizHref={quizHref} />
       <div className="space-y-4">
         {videoId ? (
           <iframe
