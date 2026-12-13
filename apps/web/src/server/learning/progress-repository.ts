@@ -1,16 +1,11 @@
 import "server-only";
 
-import { FieldPath, FieldValue, getFirestore } from "firebase-admin/firestore";
+import { FieldPath, FieldValue } from "firebase-admin/firestore";
 import type { LessonProgress } from "@/entities/learning-progress";
-import { getFirebaseAdminApp } from "@/server/firebase/admin";
-import { getSession } from "@/server/auth/session";
+import { userDocument } from "@/server/firebase/user-document";
 
 export async function userProgressCollection() {
-  const session = await getSession();
-  if (!session) throw new Error("Authentication required");
-  if (!session.uid || session.uid.includes("/")) throw new Error("Invalid user document ID");
-  return getFirestore(getFirebaseAdminApp())
-    .collection("users").doc(session.uid).collection("lessonProgress");
+  return (await userDocument()).collection("lessonProgress");
 }
 
 export async function saveLessonProgress(

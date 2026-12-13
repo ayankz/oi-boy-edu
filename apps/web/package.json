@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:firestore": "node scripts/test-firestore.mjs",
     "test:visual": "playwright test",
     "test:visual:update": "VISUAL_CANDIDATES=1 playwright test --update-snapshots",
     "test:visual:report": "playwright show-report"
