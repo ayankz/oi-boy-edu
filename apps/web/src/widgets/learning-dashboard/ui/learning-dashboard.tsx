@@ -27,13 +27,13 @@ export function DailyAssignments({ day, plan, available, catalog, progress }: {
       {total > 0 && <p className="rounded-default bg-surface-container px-2.5 py-1 font-mono text-label-sm">{completed === null ? "Completion unavailable" : `${completed} / ${total} completed`}</p>}
     </div>
     {!total && <div className="rounded-default bg-surface-container-low p-4"><h3 className="text-title-md">{day.courses.length ? "No lessons to assign today" : "A little breathing room."}</h3>
-      <p className="mt-1 text-body-md text-on-surface-variant">{day.courses.length ? "Your scheduled courses have no available unfinished lessons. You can review a course at your own pace." : "No assignments were formed for this saved day. Your study days follow your saved schedule."}</p></div>}
-    {total > 0 && completed === total && <p role="status" className="rounded-default border border-primary-container bg-surface-container-low p-3 text-body-md">Today’s plan is complete. Nice work! No extra lessons will be added.</p>}
+      <p className="mt-1 text-body-md text-on-surface-variant">{day.courses.length ? "Your scheduled courses have no available unfinished lessons. You can review a course at your own pace." : "No assignments were formed for this saved day. You can still study any course at your own pace."}</p></div>}
+    {total > 0 && completed === total && <p role="status" className="rounded-default border border-primary-container bg-surface-container-low p-3 text-body-md">Today’s daily lesson goal is reached. Keep learning at your own pace; your saved plan stays the same.</p>}
     {!catalog && <p role="alert" className="text-body-md text-error">Course content is unavailable. Saved assignments are preserved; refresh to retry.</p>}
     {total > 0 && day.courses.map(group => {
       const course = catalog?.courses.find(course => course.id === group.courseId);
       return <section key={group.courseId} aria-label={course ? undefined : "Unavailable course"} className="min-w-0">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-title-lg break-words">{course ? <WordPressTitle html={course.title} /> : "Course unavailable"}</h3><span className="font-mono text-label-sm text-on-surface-variant">{group.lessons.length} assigned</span></div>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-title-lg break-words">{course ? <Link href={`/courses/${encodeURIComponent(course.slug)}`} className="hover:underline"><WordPressTitle html={course.title} /></Link> : "Course unavailable"}</h3><span className="font-mono text-label-sm text-on-surface-variant">{group.lessons.length} assigned</span></div>
         {!group.lessons.length && <p className="text-body-md text-on-surface-variant">No unfinished lessons available for this course.</p>}
         <ul className="flex flex-col gap-2">{group.lessons.map(assignment => {
           const parentModule = catalog?.modules.find(item => item.id === assignment.moduleId && item.courseId === group.courseId);

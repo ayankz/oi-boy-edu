@@ -8,7 +8,11 @@ import type { SavePlanResult } from "@/features/edit-learning-plan";
 
 export async function saveDashboardPlan(input: unknown, expectedRevision: unknown): Promise<SavePlanResult> {
   try {
-    const plan = await saveLearningPlan(input, expectedRevision);
+    const current = await getLearningPlan();
+    // The editor cannot change an existing plan's timezone, including after a conflict.
+    const settings = current && input !== null && typeof input === "object" && !Array.isArray(input)
+      ? { ...input, timeZone: current.timeZone } : input;
+    const plan = await saveLearningPlan(settings, expectedRevision);
     revalidatePath("/");
     return { kind: "saved", plan };
   } catch (error) {

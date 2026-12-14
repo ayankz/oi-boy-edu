@@ -43,6 +43,7 @@ export function LearningPlanEditor({ plan, courses, saveAction, editable, childr
   function open() {
     setDraft(planDraft(activePlan, Intl.DateTimeFormat().resolvedOptions().timeZone));
     setRevision(activePlan?.revision ?? 0); setFields({}); setMessage(""); setConflict(null); setBackup(null); setClear(false);
+    setSearch(""); setChosen("");
     setEditing(true);
     requestAnimationFrame(() => heading.current?.focus());
   }
@@ -56,8 +57,12 @@ export function LearningPlanEditor({ plan, courses, saveAction, editable, childr
   function error(path: string) {
     return fields[path] ? <p id={`error-${path}`} className="text-body-md text-error" role="alert">{fields[path]}</p> : null;
   }
-  const available = courses.filter(course => !draft.courses.some(selected => selected.courseId === course.id)
-    && course.title.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
+  function matchingCourses(query: string) {
+    const terms = query.normalize("NFKC").trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    return courses.filter(course => !draft.courses.some(selected => selected.courseId === course.id)
+      && terms.every(term => course.title.normalize("NFKC").toLocaleLowerCase().includes(term)));
+  }
+  const available = matchingCourses(search);
 
   return <section className="plan-panel min-w-0" aria-labelledby="plan-heading" aria-busy={pending}>
     <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
@@ -91,24 +96,25 @@ export function LearningPlanEditor({ plan, courses, saveAction, editable, childr
         <h3 className="text-title-md">Your saved plan changed</h3>
         <p className="mt-1 text-body-md">Your edits are preserved. Review the latest saved settings before saving again.</p>
         <ul className="my-3 space-y-1 text-body-md">{conflict.current?.courses.map(course => <li key={course.courseId}>{title(course.courseId)} · {course.weekdays.map(day => weekdays[day - 1].slice(0, 3)).join(", ")} · {course.lessonsPerDay} per day</li>)}</ul>
-        <p className="mb-3 text-body-md">Time zone: {conflict.current?.timeZone ?? "No saved plan"}</p>
-        <OiButton variant="secondary" onClick={() => { setBackup(draft); setDraft(planDraft(conflict.current)); setRevision(conflict.current?.revision ?? 0); setConflict(null); setFields({}); setClear(false); }}>Load Latest Settings</OiButton>
+        <OiButton variant="secondary" onClick={() => { setBackup(draft); setDraft(planDraft(conflict.current, Intl.DateTimeFormat().resolvedOptions().timeZone)); setRevision(conflict.current?.revision ?? 0); setConflict(null); setFields({}); setClear(false); }}>Load Latest Settings</OiButton>
       </div>}
-      {backup && <div className="flex flex-wrap items-center gap-2 rounded-default border border-outline-variant p-3 text-body-md"><span>Latest settings loaded. Your earlier draft is kept.</span><OiButton variant="secondary" onClick={() => { setDraft(backup); setBackup(null); setMessage("Your draft has been restored over the latest settings. Review it before saving."); }}>Restore My Draft</OiButton></div>}
+      {backup && <div className="flex flex-wrap items-center gap-2 rounded-default border border-outline-variant p-3 text-body-md"><span>Latest settings loaded. Your earlier draft is kept.</span><OiButton variant="secondary" onClick={() => { setDraft({ ...backup, timeZone: draft.timeZone }); setBackup(null); setMessage("Your draft has been restored over the latest settings. Review it before saving."); }}>Restore My Draft</OiButton></div>}
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-5">
-        <label className="flex flex-col gap-1.5 text-label-lg">Plan Time Zone
-          <input value={draft.timeZone} onChange={event => setDraft({ ...draft, timeZone: event.target.value })} required
-            aria-invalid={!!fields.timeZone} aria-describedby="timezone-help error-timeZone" className="plan-input" list="plan-timezones" />
-          <datalist id="plan-timezones">{Array.from(new Set([draft.timeZone, "UTC", ...Intl.supportedValuesOf("timeZone")])).filter(Boolean).map(zone => <option key={zone} value={zone} />)}</datalist>
-          <span id="timezone-help" className="text-body-md text-on-surface-variant">Your study day follows this time zone.</span>{error("timeZone")}
-        </label>
+        {fields.timeZone && <p role="alert" className="text-body-md text-error">Could not determine your study day automatically. Please reopen the editor and try again.</p>}
         <div className="rounded-lg border border-outline-variant bg-surface-container-low p-4">
           <div className="mb-3 flex items-baseline justify-between gap-2"><h3 className="text-title-md">Add a Course</h3><span className="font-mono text-label-sm">{draft.courses.length}/{MAX_PLAN_COURSES}</span></div>
-          <SearchInput label="Search published courses" placeholder="Search published courses" value={search} onChange={event => setSearch(event.target.value)} />
+          <SearchInput label="Search published courses" placeholder="Search published courses" value={search} onChange={event => {
+            const query = event.target.value; setSearch(query);
+            const firstMatch = matchingCourses(query)[0];
+            setChosen(query.trim() && firstMatch ? String(firstMatch.id) : "");
+          }} />
+          {search.trim() && <p role="status" className="mt-2 text-body-md text-on-surface-variant">{available.length} matching {available.length === 1 ? "course" : "courses"}</p>}
           <div className="mt-3 flex flex-col gap-2 sm:flex-row"><label className="min-w-0 flex-1"><span className="sr-only">Published course</span><select className="plan-input w-full" value={chosen} onChange={event => setChosen(event.target.value)}>
             <option value="">Choose a published course</option>{available.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}
           </select></label><OiButton variant="secondary" disabled={!available.some(course => String(course.id) === chosen) || draft.courses.length >= MAX_PLAN_COURSES} onClick={() => {
-            const courseId = Number(chosen); setDraft({ ...draft, courses: [...draft.courses, { courseId, weekdays: [], lessonsPerDay: "" }] }); setChosen(""); setClear(false);
+            const selected = available.find(course => String(course.id) === chosen);
+            if (!selected || draft.courses.length >= MAX_PLAN_COURSES) return;
+            setDraft({ ...draft, courses: [...draft.courses, { courseId: selected.id, weekdays: [], lessonsPerDay: "" }] }); setSearch(""); setChosen(""); setClear(false);
           }}>Add Course</OiButton></div>
           {!available.length && <p className="mt-2 text-body-md">{courses.length ? "No more matching courses." : "No published courses are available."}</p>}
         </div>
@@ -123,14 +129,14 @@ export function LearningPlanEditor({ plan, courses, saveAction, editable, childr
               </label>)}
             </div>{error(`courses.${index}.weekdays`)}
           </fieldset>
-          <label className="mt-4 flex flex-col items-start gap-1.5 text-label-lg">Lessons per Study Day
+          <label className="mt-4 flex flex-col items-start gap-1.5 text-label-lg">Daily lesson goal
             <input className="plan-input w-28" type="number" inputMode="numeric" min={1} max={MAX_LESSONS_PER_DAY} step={1} required value={course.lessonsPerDay} onChange={event => update(index, { lessonsPerDay: event.target.value })} aria-invalid={!!fields[`courses.${index}.lessonsPerDay`]} aria-describedby={`error-courses.${index}.lessonsPerDay`} />{error(`courses.${index}.lessonsPerDay`)}
           </label>
         </fieldset>)}
         {error("courses")}
         {!draft.courses.length && activePlan && <label className="flex min-h-11 items-center gap-2 text-body-md"><input type="checkbox" checked={clear} onChange={event => setClear(event.target.checked)} />Clear my saved course schedule</label>}
       </fieldset>
-      <p className="text-body-md text-on-surface-variant">Already assigned lessons stay in today’s plan. Schedule changes apply to new days; an empty day can be regenerated.</p>
+      <p className="text-body-md text-on-surface-variant">Your daily lesson goal is a recommendation, not a limit. Learn on any day and keep going after reaching your goal. Already assigned lessons stay in today’s plan; schedule changes apply to new days or an empty day.</p>
       {message && <p role="status" className="text-body-md text-primary">{message}</p>}
       <div className="flex flex-wrap gap-3 border-t border-outline-variant pt-4"><OiButton type="submit" disabled={pending || !!conflict}>{pending ? "Saving…" : "Save Plan"}</OiButton><OiButton variant="secondary" disabled={pending} onClick={close}>Cancel</OiButton></div>
     </form> : children}

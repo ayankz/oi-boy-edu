@@ -19,6 +19,7 @@ export default async function Home() {
   const { plan, catalog, progress, day } = data;
   const userName = session.name?.trim().split(/\s+/)[0];
   const entries = catalog ? courseEntries(courseOutline(catalog.modules, catalog.lessons), progress ? indexProgress(progress) : null) : [];
+  // Resume depends on course Progress, never on today's assignments, goal or weekday.
   const recent = mostRecentLesson(entries.filter(entry => entry.row?.status === "in_progress"))
     ?? entries.find(entry => entry.row?.status !== "completed" && entries.some(started => started.module.courseId === entry.module.courseId && started.row));
   const course = recent && catalog?.courses.find(course => course.id === recent.module.courseId);
@@ -31,7 +32,7 @@ export default async function Home() {
         <div><p className="mb-1 font-mono text-label-sm text-primary">LEARN AT YOUR OWN PACE</p>
           <h1 className="font-headline text-display-lg-mobile lg:text-headline-lg">Welcome{userName && <>, <span className="text-primary">{userName}</span></>}!</h1>
           <p className="mt-2 text-body-md text-on-surface-variant">A little focus. A little progress. Your next step starts here.</p></div>
-        <Link className="inline-flex min-h-11 items-center gap-2 text-label-lg text-primary underline underline-offset-4" href="/courses">Explore Courses <span aria-hidden="true">↗</span></Link>
+        <Link className="inline-flex min-h-11 items-center text-label-lg text-primary underline underline-offset-4" href="/courses">Explore Courses</Link>
       </section>
       {progress === null && <p role="alert" className="text-body-md text-error">Progress unavailable. Refresh to retry; completion is not shown as zero.</p>}
       <div className="dashboard-layout">
