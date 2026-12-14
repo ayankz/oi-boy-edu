@@ -47,7 +47,7 @@ test("each started course has its own completion ring and in-progress counts", a
   await expect(progress.getByRole("img")).toHaveCount(2);
   await expect(progress.getByRole("img", { name: "33% complete: 1 completed, 2 in progress, 0 not started", exact: true })).toBeVisible();
   await expect(progress.getByRole("img", { name: "0% complete: 0 completed, 1 in progress, 0 not started", exact: true })).toBeVisible();
-  await expect(progress.getByText("In progress", { exact: true })).toHaveCount(2);
+  await expect(progress.getByText(/^●\s*In progress$/)).toHaveCount(2);
   await expect(progress.getByText("Started", { exact: true })).toHaveCount(0);
   await expect(courses.getByRole("heading", { name: "Vocabulary Studio" })).toHaveCount(0);
 });
@@ -89,11 +89,11 @@ test("new learners see the full catalog and choose a course themselves", async (
 test("dependency failures are not treated as empty Progress or an empty catalog", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "visual-dashboard-case", value: "progress-error", url: baseURL! }]);
   await page.goto("/");
-  await expect(page.getByRole("alert")).toContainText("Progress unavailable");
+  await expect(page.getByRole("alert").filter({ hasText: "Progress unavailable" })).toHaveText("Progress unavailable. Refresh to retry; completion is not shown as zero.");
   await expect(page.getByRole("heading", { name: /Available Courses|My Courses|Learning Progress/ })).toHaveCount(0);
   await context.addCookies([{ name: "visual-dashboard-case", value: "catalog-error", url: baseURL! }]);
   await page.reload();
-  await expect(page.getByRole("alert")).toContainText("Published courses could not be loaded");
+  await expect(page.getByRole("alert").filter({ hasText: "Published courses could not be loaded" })).toHaveText("Published courses could not be loaded. Refresh to retry.");
   await expect(page.getByRole("region", { name: "My Courses", exact: true })).toContainText("Your courses are unavailable");
   await expect(page.getByRole("region", { name: "Learning Progress", exact: true }).getByRole("img")).toHaveCount(0);
   await context.addCookies([{ name: "visual-dashboard-case", value: "empty-catalog-error", url: baseURL! }]);

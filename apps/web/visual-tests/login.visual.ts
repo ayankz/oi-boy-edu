@@ -18,7 +18,7 @@ for (const screen of [
 
   // Playwright otherwise writes missing snapshots even during a normal test run.
   // Candidate creation is an explicit review operation.
-  if (testInfo.config.updateSnapshots === "missing" || testInfo.config.updateSnapshots === "none") {
+  if (!testInfo.project.ignoreSnapshots && (testInfo.config.updateSnapshots === "missing" || testInfo.config.updateSnapshots === "none")) {
     expect(existsSync(testInfo.snapshotPath(`${screen.name}.png`)), "Baseline missing; explicitly generate and review a candidate").toBe(true);
   }
   await expect(page).toHaveScreenshot(`${screen.name}.png`, { fullPage: true });
