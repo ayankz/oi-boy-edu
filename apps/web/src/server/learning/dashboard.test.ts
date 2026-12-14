@@ -20,28 +20,28 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("Dashboard data boundaries", () => {
-  it("reads saved past days without creating future or backfilled assignments", async () => {
+  it("loads catalog and Progress without reading or generating learning plans", async () => {
     const data = await getDashboardData();
-    expect(readDay.mock.calls).toEqual([["2026-12-14"], ["2026-12-15"]]);
-    expect(today).toHaveBeenCalledTimes(1);
-    expect(data.historyAvailable).toBe(true);
+    expect(data.catalog).toEqual({ courses: [], modules: [], lessons: [] });
+    expect(data.progress).toEqual([]);
+    for (const dependency of [courses, modules, lessons, progress]) expect(dependency).toHaveBeenCalledTimes(1);
+    expect(getPlan).not.toHaveBeenCalled(); expect(today).not.toHaveBeenCalled(); expect(readDay).not.toHaveBeenCalled();
   });
-  it("does not generate assignments for an unconfigured user", async () => {
+  it("identifies a new learner from empty Progress independently of saved settings", async () => {
     getPlan.mockResolvedValue(null);
-    expect((await getDashboardData()).plan).toBeNull();
-    expect(today).not.toHaveBeenCalled(); expect(readDay).not.toHaveBeenCalled();
+    expect((await getDashboardData()).progress).toEqual([]);
+    expect(getPlan).not.toHaveBeenCalled(); expect(today).not.toHaveBeenCalled(); expect(readDay).not.toHaveBeenCalled();
   });
   it("preserves separate dependency failure states instead of inventing zero progress", async () => {
-    progress.mockRejectedValue(new Error("Progress offline")); readDay.mockRejectedValue(new Error("History offline"));
+    progress.mockRejectedValue(new Error("Progress offline"));
     const data = await getDashboardData();
-    expect(data.progress).toBeNull(); expect(data.catalog).not.toBeNull(); expect(data.plan).toEqual(plan);
-    expect(data.historyAvailable).toBe(false);
+    expect(data.progress).toBeNull(); expect(data.catalog).not.toBeNull();
   });
-  it("keeps existing day assignments available when the catalog fails", async () => {
-    const day = { courses: [{ courseId: 1, lessons: [{ moduleId: 10, lessonId: 100 }] }] };
-    courses.mockRejectedValue(new Error("WordPress offline")); today.mockResolvedValue(day);
+  it("keeps existing Progress available when the catalog fails", async () => {
+    const rows = [{ courseId: 1, moduleId: 10, lessonId: 100, status: "completed", updatedAt: { toMillis: () => 100 } }];
+    courses.mockRejectedValue(new Error("WordPress offline")); progress.mockResolvedValue(rows);
     const data = await getDashboardData();
-    expect(data.catalog).toBeNull(); expect(data.day).toEqual(day);
+    expect(data.catalog).toBeNull(); expect(data.progress).toEqual(rows);
   });
   it("rejects invalid consumed Progress timestamps without inventing completion", async () => {
     progress.mockResolvedValue([{ courseId: 1, moduleId: 10, lessonId: 100, status: "completed", updatedAt: "bad", completedAt: "bad" }]);

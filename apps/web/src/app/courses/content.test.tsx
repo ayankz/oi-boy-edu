@@ -297,14 +297,23 @@ describe("published learning progress", () => {
     vi.mocked(getUserProgress).mockResolvedValue([saved]);
     expect(await home()).toContain('href="/courses/beginner/present/next"');
     vi.mocked(getLessons).mockResolvedValue([lesson]);
-    expect(await home()).not.toContain("Continue learning");
+    const completed = await home();
+    expect(completed).not.toContain("Continue Learning");
+    expect(completed).toContain("100% complete: 1 completed, 0 in progress, 0 not started");
+    expect(completed).toContain("My Courses");
     vi.mocked(getLessons).mockResolvedValue([]);
-    expect(await home()).toContain("Make room for learning");
+    const unpublished = await home();
+    expect(unpublished).toContain("No lessons are currently published for this course.");
+    expect(unpublished).not.toContain("Continue Learning");
+    expect(unpublished).not.toContain("Available Courses");
   });
 
   it("keeps content and navigation available on Firestore read failures", async () => {
     vi.mocked(getUserProgress).mockRejectedValue(new Error("unavailable"));
     vi.mocked(getLessonProgress).mockRejectedValue(new Error("unavailable"));
+    const home = renderToStaticMarkup(await Home());
+    expect(home).not.toContain("Available Courses");
+    expect(home).not.toContain("My Courses");
     for (const page of [Home(), CoursePage(pageProps), ModulePage(pageProps), LessonPage(pageProps)]) {
       expect(renderToStaticMarkup(await page)).toContain("Progress unavailable");
     }

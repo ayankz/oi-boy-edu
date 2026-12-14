@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
@@ -10,111 +9,113 @@ async function ready(page: Page) {
   }
 }
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([
-    { name: "visual-session", value: "fixture", url: baseURL! },
-    { name: "visual-plan-id", value: randomUUID(), url: baseURL! },
-  ]);
+  await context.addCookies([{ name: "visual-session", value: "fixture", url: baseURL! }]);
 });
 
-test("Dashboard uses real snapshot states, an 8+4 layout and a compact resume card", async ({ page }, info) => {
+test("returning Dashboard has an 8+4 layout and a compact resume card without Learning Plan", async ({ page }, info) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Today’s Learning Plan" })).toBeVisible();
-  await expect(page.getByText("1 / 3 completed", { exact: true })).toBeVisible();
-  const week = page.getByRole("list", { name: "Weekly learning calendar" });
-  await expect(week.getByRole("listitem", { name: /Mon.*1\/1 completed/ })).toBeVisible();
-  await expect(week.getByRole("listitem", { name: /Thu.*Planned/ })).toBeVisible();
-  await expect(week.getByRole("listitem", { name: /Sat.*Rest day/ })).toBeVisible();
-  const resume = page.getByRole("region", { name: "Continue Learning" });
+  await expect(page.getByRole("heading", { name: "Welcome back, Alex!" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "My Courses", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Learning Progress", exact: true })).toBeVisible();
+  const explore = page.getByRole("link", { name: "Explore Courses", exact: true });
+  await expect(explore).toHaveAttribute("href", "/courses");
+  await expect(explore.locator("svg, img, [aria-hidden]")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /Learning Plan|Daily Goal|Learning Week/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Edit Plan|Create Plan/ })).toHaveCount(0);
+  const resume = page.getByRole("region", { name: "Continue Learning", exact: true });
   await expect(resume.locator("img")).toHaveCount(0);
+  await expect(resume.getByRole("link", { name: /Resume Lesson/ })).toBeVisible();
+  await ready(page);
   expect((await resume.boundingBox())!.height).toBeLessThan(220);
+  const main = (await page.locator(".dashboard-main").boundingBox())!;
+  const side = (await page.locator(".dashboard-secondary").boundingBox())!;
   if (info.project.name === "desktop") {
-    const main = (await page.locator(".dashboard-main").boundingBox())!;
-    const side = (await page.locator(".dashboard-week").boundingBox())!;
     expect(Math.abs(main.width / side.width - 2)).toBeLessThan(0.02);
     expect(main.y).toBe(side.y);
+  } else {
+    expect(side.y).toBeGreaterThanOrEqual(main.y + main.height);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await ready(page); await expect(page).toHaveScreenshot("dashboard.png", { fullPage: true });
+  await expect(page).toHaveScreenshot("dashboard.png", { fullPage: true });
 });
 
-test("inline editor saves independent schedules without refilling today's assignments", async ({ page }) => {
-  await page.goto("/"); await page.getByRole("button", { name: "Edit Plan", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Edit Learning Plan" })).toBeFocused();
-  await ready(page); await expect(page).toHaveScreenshot("learning-plan-editor.png", { fullPage: true });
-  await page.getByRole("searchbox", { name: "Search published courses" }).fill("Vocabulary");
-  await page.getByRole("combobox", { name: "Published course", exact: true }).selectOption("3");
-  await page.getByRole("button", { name: "Add Course", exact: true }).click();
-  await page.getByRole("button", { name: "Save Plan", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("highlighted fields");
-  await page.getByRole("checkbox", { name: "Vocabulary Studio Friday", exact: true }).check();
-  await page.getByRole("group", { name: "Vocabulary Studio", exact: true }).getByRole("spinbutton").fill("3");
-  await page.getByRole("button", { name: "Save Plan", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Today’s Learning Plan" })).toBeVisible();
-  await expect(page.getByText("1 / 3 completed", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Edit Plan", exact: true }).click();
-  await expect(page.getByRole("checkbox", { name: "Vocabulary Studio Friday", exact: true })).toBeChecked();
-  await expect(page.getByRole("group", { name: "Vocabulary Studio", exact: true }).getByRole("spinbutton")).toHaveValue("3");
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Edit Plan", exact: true })).toBeFocused();
+test("each started course has its own completion ring and in-progress counts", async ({ page }) => {
+  await page.goto("/");
+  const courses = page.getByRole("region", { name: "My Courses", exact: true });
+  const progress = page.getByRole("region", { name: "Learning Progress", exact: true });
+  await expect(courses.getByRole("listitem")).toHaveCount(2);
+  await expect(progress.getByRole("img")).toHaveCount(2);
+  await expect(progress.getByRole("img", { name: "33% complete: 1 completed, 2 in progress, 0 not started", exact: true })).toBeVisible();
+  await expect(progress.getByRole("img", { name: "0% complete: 0 completed, 1 in progress, 0 not started", exact: true })).toBeVisible();
+  await expect(progress.getByText("In progress", { exact: true })).toHaveCount(2);
+  await expect(progress.getByText("Started", { exact: true })).toHaveCount(0);
+  await expect(courses.getByRole("heading", { name: "Vocabulary Studio" })).toHaveCount(0);
 });
 
-test("revision conflict preserves edits and requires deliberate reconciliation", async ({ page, context, baseURL }) => {
-  await context.addCookies([{ name: "visual-plan-case", value: "conflict", url: baseURL! }]);
-  await page.goto("/"); await page.getByRole("button", { name: "Edit Plan", exact: true }).click();
-  const quota = page.getByRole("group", { name: "Grammar Foundations", exact: true }).getByRole("spinbutton");
-  await quota.fill("4"); await page.getByRole("button", { name: "Save Plan", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Your saved plan changed" })).toBeVisible();
-  await expect(quota).toHaveValue("4");
-  await expect(page.getByRole("button", { name: "Save Plan", exact: true })).toBeDisabled();
-  await page.getByRole("button", { name: "Load Latest Settings" }).click(); await expect(quota).toHaveValue("2");
-  await page.getByRole("button", { name: "Restore My Draft" }).click(); await expect(quota).toHaveValue("4");
-  await page.getByRole("button", { name: "Save Plan", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Today’s Learning Plan" })).toBeVisible();
+test("completed courses remain visible at 100% without a resume action", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "visual-dashboard-case", value: "complete", url: baseURL! }]);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Welcome back, Alex!" })).toBeVisible();
+  const courses = page.getByRole("region", { name: "My Courses", exact: true });
+  await expect(courses.getByRole("listitem")).toHaveCount(2);
+  await expect(courses.getByRole("link", { name: "View Course", exact: true })).toHaveCount(2);
+  const progress = page.getByRole("region", { name: "Learning Progress", exact: true });
+  await expect(progress.getByRole("img", { name: /^100% complete:/ })).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "Continue Learning", exact: true })).toHaveCount(0);
 });
 
-test("new users can create a plan; clearing settings preserves the assigned day", async ({ page, context, baseURL }) => {
-  await context.addCookies([{ name: "visual-plan-case", value: "empty", url: baseURL! }]);
-  await page.goto("/"); await page.getByRole("button", { name: "Create Plan", exact: true }).click();
-  await page.getByLabel("Plan Time Zone").fill("Pacific/Auckland");
-  await page.getByRole("combobox", { name: "Published course", exact: true }).selectOption("2");
-  await page.getByRole("button", { name: "Add Course", exact: true }).click();
-  await page.getByRole("checkbox", { name: "Everyday Conversation Wednesday", exact: true }).check();
-  await page.getByRole("spinbutton").fill("1"); await page.getByRole("button", { name: "Save Plan", exact: true }).click();
-  await expect(page.getByText("0 / 1 completed", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Edit Plan", exact: true }).click();
-  await page.getByRole("button", { name: "Remove Everyday Conversation", exact: true }).click();
-  await page.getByLabel("Clear my saved course schedule").check();
-  await page.getByRole("button", { name: "Save Plan", exact: true }).click();
-  await expect(page.getByText("0 / 1 completed", { exact: true })).toBeVisible();
+test("new learners see the full catalog and choose a course themselves", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "visual-dashboard-case", value: "empty", url: baseURL! }]);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Welcome, Alex!", exact: true })).toBeVisible();
+  const catalog = page.getByRole("region", { name: "Available Courses", exact: true });
+  await expect(catalog.getByRole("article")).toHaveCount(3);
+  for (const title of ["Grammar Foundations", "Everyday Conversation", "Vocabulary Studio"]) {
+    await expect(catalog.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  }
+  await expect(catalog.getByRole("link", { name: "Start Course: Grammar Foundations", exact: true })).toHaveAttribute("href", "/courses/grammar-foundations");
+  await expect(page.getByRole("heading", { name: /Continue Learning|Start Learning|My Courses|Learning Progress/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Explore Courses", exact: true })).toHaveCount(0);
+  await expect(page.locator(".dashboard-secondary")).toHaveCount(0);
+  await ready(page);
+  const container = (await page.locator(".learning-dashboard").boundingBox())!;
+  expect(Math.abs((await catalog.boundingBox())!.width - container.width)).toBeLessThan(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page).toHaveScreenshot("dashboard-new-user.png", { fullPage: true });
+  await catalog.getByRole("link", { name: "Start Course: Grammar Foundations", exact: true }).click();
+  await expect(page).toHaveURL(/\/courses\/grammar-foundations$/);
 });
 
-test("dependency failures are truthful and save errors retain the draft", async ({ page, context, baseURL }) => {
-  await context.addCookies([{ name: "visual-plan-case", value: "progress-error", url: baseURL! }]);
-  await page.goto("/"); await expect(page.getByText("Completion unavailable", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Start :/ })).toHaveCount(0);
-  await context.addCookies([{ name: "visual-plan-case", value: "save-error", url: baseURL! }]);
-  await page.reload(); await page.getByRole("button", { name: "Edit Plan", exact: true }).click();
-  const quota = page.getByRole("group", { name: "Grammar Foundations", exact: true }).getByRole("spinbutton");
-  await quota.fill("5"); await page.getByRole("button", { name: "Save Plan", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Could not save"); await expect(quota).toHaveValue("5");
-  await context.addCookies([{ name: "visual-plan-case", value: "error", url: baseURL! }]);
-  await page.goto("/"); await expect(page.getByRole("button", { name: "Edit Plan", exact: true })).toBeDisabled();
-  await expect(page.getByText(/Your daily plan is unavailable/)).toBeVisible();
+test("dependency failures are not treated as empty Progress or an empty catalog", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "visual-dashboard-case", value: "progress-error", url: baseURL! }]);
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toContainText("Progress unavailable");
+  await expect(page.getByRole("heading", { name: /Available Courses|My Courses|Learning Progress/ })).toHaveCount(0);
+  await context.addCookies([{ name: "visual-dashboard-case", value: "catalog-error", url: baseURL! }]);
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("Published courses could not be loaded");
+  await expect(page.getByRole("region", { name: "My Courses", exact: true })).toContainText("Your courses are unavailable");
+  await expect(page.getByRole("region", { name: "Learning Progress", exact: true }).getByRole("img")).toHaveCount(0);
+  await context.addCookies([{ name: "visual-dashboard-case", value: "empty-catalog-error", url: baseURL! }]);
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Available Courses", exact: true })).toContainText("Published courses could not be loaded");
+  await expect(page.getByText("No courses are published yet.", { exact: true })).toHaveCount(0);
 });
 
-test("returning focus reads fresh Progress without adding assignments", async ({ page, context, baseURL }) => {
-  await page.goto("/"); await expect(page.getByText("1 / 3 completed", { exact: true })).toBeVisible();
-  // Interact first to ensure hydration, then exercise a real background/foreground transition.
-  await page.getByRole("button", { name: "Edit Plan", exact: true }).click();
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Edit Plan", exact: true })).toBeFocused();
+test("returning focus switches from course discovery to fresh personal Progress", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "visual-dashboard-case", value: "empty", url: baseURL! }]);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Available Courses", exact: true })).toBeVisible();
+  // Exercise a hydrated control before refreshing Progress on a foreground transition.
+  await page.getByLabel("Account menu for Alex Student", { exact: true }).click();
+  await page.keyboard.press("Escape");
   const otherTab = await context.newPage();
-  await context.addCookies([{ name: "visual-plan-case", value: "complete", url: baseURL! }]);
+  await context.addCookies([{ name: "visual-dashboard-case", value: "saved", url: baseURL! }]);
   await page.bringToFront();
   // Headless Chromium does not consistently emit OS window-focus events.
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-  await expect(page.getByText("3 / 3 completed", { exact: true })).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("No extra lessons will be added");
-  await expect(page.locator(".task-row")).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Welcome back, Alex!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My Courses", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Available Courses", exact: true })).toHaveCount(0);
   await otherTab.close();
 });
