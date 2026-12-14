@@ -322,7 +322,7 @@ const ru = {
     "other": "Запланировано · до {count} урока"
   },
   "{count} assigned; completion unavailable": "Назначено: {count}; данные о выполнении недоступны",
-  "All Courses": "Все курсы",
+  "All Courses": "<accent>Все курсы</accent>",
   "Step Back <accent>In!</accent>": "Снова <accent>за учёбу!</accent>",
   "Learn. <accent>Grow.</accent> Create.": "Учись. <accent>Расти.</accent> Создавай.",
   "Correct pattern: {answers}": "Правильный вариант: {answers}",
@@ -351,7 +351,14 @@ const ru = {
   "{weekday} {date}, today: {detail}": "{weekday}, {date}, сегодня: {detail}",
   "{weekday} {date}: {detail}": "{weekday}, {date}: {detail}",
   "{action}: {title}": "{action}: {title}",
-  "Study day for {title}: {day}": "Учебный день для курса «{title}»: {day}"
+  "Study day for {title}: {day}": "Учебный день для курса «{title}»: {day}",
+  "Curriculum": "Программа курса",
+  "Module lessons: {count}": {
+    "one": "{count} урок",
+    "few": "{count} урока",
+    "many": "{count} уроков",
+    "other": "{count} урока"
+  }
 } satisfies Dictionary;
 
 export default ru;

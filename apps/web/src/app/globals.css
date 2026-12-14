@@ -65,27 +65,27 @@
 
   --text-display-lg: 48px;
   --text-display-lg--line-height: 54px;
-  --text-display-lg--font-weight: 700;
+  --text-display-lg--font-weight: var(--oi-display-weight);
   --text-display-lg--letter-spacing: -0.5px;
 
   --text-display-lg-mobile: 30px;
   --text-display-lg-mobile--line-height: 36px;
-  --text-display-lg-mobile--font-weight: 700;
+  --text-display-lg-mobile--font-weight: var(--oi-display-weight);
   --text-display-lg-mobile--letter-spacing: -0.25px;
 
   --text-headline-lg: 32px;
   --text-headline-lg--line-height: 38px;
-  --text-headline-lg--font-weight: 600;
+  --text-headline-lg--font-weight: var(--oi-headline-weight);
   --text-headline-lg--letter-spacing: 0px;
 
   --text-headline-md: 24px;
   --text-headline-md--line-height: 30px;
-  --text-headline-md--font-weight: 600;
+  --text-headline-md--font-weight: var(--oi-headline-weight);
   --text-headline-md--letter-spacing: 0px;
 
   --text-headline-sm: 20px;
   --text-headline-sm--line-height: 26px;
-  --text-headline-sm--font-weight: 600;
+  --text-headline-sm--font-weight: var(--oi-headline-weight);
   --text-headline-sm--letter-spacing: 0px;
 
   --text-title-lg: 20px;
@@ -136,12 +136,12 @@
 
   --text-exercise-question: 36px;
   --text-exercise-question--line-height: 44px;
-  --text-exercise-question--font-weight: 600;
+  --text-exercise-question--font-weight: var(--oi-question-weight);
   --text-exercise-question--letter-spacing: 0px;
 
   --text-exercise-question-mobile: 24px;
   --text-exercise-question-mobile--line-height: 32px;
-  --text-exercise-question-mobile--font-weight: 600;
+  --text-exercise-question-mobile--font-weight: var(--oi-question-weight);
   --text-exercise-question-mobile--letter-spacing: 0px;
 
   /* Motion */
@@ -200,24 +200,51 @@
 
 
   --font-logo: var(--oi-logo), sans-serif;
-  --font-display: var(--oi-body), sans-serif;
-  --font-headline: var(--oi-body), sans-serif;
+  --font-display: var(--oi-display), sans-serif;
+  --font-headline: var(--oi-display), sans-serif;
   --font-body: var(--oi-body), sans-serif;
   --font-label: var(--oi-body), sans-serif;
   --font-title: var(--oi-body), sans-serif;
   --font-mono: var(--oi-mono), monospace;
-  --font-exercise: var(--oi-body), sans-serif;
+  --font-exercise: var(--oi-exercise), sans-serif;
+}
+
+/* English roles and weights match main before PR #28 (0533053). */
+html, html[lang="en"] {
+  --oi-logo: var(--oi-marker);
+  --oi-display: var(--oi-marker);
+  --oi-body: var(--oi-recursive);
+  --oi-exercise: var(--oi-nunito);
+  --oi-display-weight: 400;
+  --oi-headline-weight: 400;
+  --oi-question-weight: 700;
+}
+
+html[lang="ru"], html[lang="kk"] {
+  --oi-display: var(--oi-golos);
+  --oi-body: var(--oi-golos);
+  --oi-exercise: var(--oi-golos);
+  --oi-display-weight: 700;
+  --oi-headline-weight: 600;
+  --oi-question-weight: 600;
+}
+
+/* Preserve AYA-113's original Dashboard roles using the central locale bindings. */
+.learning-dashboard { font-family: var(--oi-exercise), sans-serif; }
+.learning-dashboard :where(.font-body, .font-title, .font-label) { font-family: var(--oi-exercise), sans-serif; }
+.learning-dashboard .font-headline { font-family: var(--oi-display), sans-serif; }
+.learning-dashboard .font-mono { font-family: var(--oi-mono), monospace; }
+
+/* Longer localized headings may wrap; English keeps the reference's wrapping. */
+html[lang="ru"] :is(h1, h2, h3, h4, h5, h6, .font-headline),
+html[lang="kk"] :is(h1, h2, h3, h4, h5, h6, .font-headline) {
+  overflow-wrap: anywhere;
 }
 
 body {
   background-color: var(--color-background);
   color: var(--color-on-background);
   font-family: var(--oi-body), sans-serif;
-}
-
-/* Localized headings grow vertically instead of overflowing narrow cards. */
-h1, h2, h3, h4, h5, h6, .font-headline {
-  overflow-wrap: anywhere;
 }
 
 :focus-visible {

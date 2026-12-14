@@ -36,7 +36,7 @@ function ProgressRing({ course, t, locale }: { course: StartedCourse; t: Transla
       {completed > 0 && <circle cx="56" cy="56" r="44" stroke="currentColor" strokeDasharray={`${completed} ${circumference}`} className="course-progress-completed" />}
       {started > 0 && <circle cx="56" cy="56" r="44" stroke="currentColor" strokeDasharray={`${started} ${circumference}`} strokeDashoffset={-completed} className="course-progress-started" />}
     </g>
-    <text x="56" y="56" textAnchor="middle" dominantBaseline="central" fill="currentColor" className="font-mono font-semibold text-title-lg" aria-hidden="true">{course.percent === null ? "—" : formatPercent(locale, course.percent / 100)}</text>
+    <text x="56" y="56" textAnchor="middle" dominantBaseline="central" fill="currentColor" className="font-mono text-title-lg" aria-hidden="true">{course.percent === null ? "—" : formatPercent(locale, course.percent / 100)}</text>
   </svg>;
 }
 

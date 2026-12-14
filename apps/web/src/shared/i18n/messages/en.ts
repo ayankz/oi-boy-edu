@@ -15,7 +15,7 @@ const en = {
   "Courses unavailable": "Courses unavailable",
   "The course catalog could not be loaded.": "The course catalog could not be loaded.",
   "Loading courses…": "Loading courses…",
-  "All": "All",
+  "All": "All<accent> Courses</accent>",
   "Not started": "Not started",
   "In progress": "In progress",
   "Completed": "Completed",
@@ -308,13 +308,13 @@ const en = {
     "other": "Planned · up to {count} lessons"
   },
   "{count} assigned; completion unavailable": "{count} assigned; completion unavailable",
-  "All Courses": "All Courses",
+  "All Courses": "All <accent>Courses</accent>",
   "Step Back <accent>In!</accent>": "Step Back <accent>In!</accent>",
   "Learn. <accent>Grow.</accent> Create.": "Learn. <accent>Grow.</accent> Create.",
   "Correct pattern: {answers}": "Correct pattern: {answers}",
   "Your answer: {answer} ({result})": "Your answer: {answer} ({result})",
   "Accepted answers: {answers}": "Accepted answers: {answers}",
-  "{percent} complete": "{percent} complete",
+  "{percent} complete": "{percent}<accent> Complete</accent>",
   "{percent} complete: {completed} completed, {inProgress} in progress, {notStarted} not started": "{percent} complete: {completed} completed, {inProgress} in progress, {notStarted} not started",
   "Mon": "Mon",
   "Tue": "Tue",
@@ -340,7 +340,12 @@ const en = {
   "{weekday} {date}, today: {detail}": "{weekday} {date}, today: {detail}",
   "{weekday} {date}: {detail}": "{weekday} {date}: {detail}",
   "{action}: {title}": "{action}: {title}",
-  "Study day for {title}: {day}": "Study day for {title}: {day}"
+  "Study day for {title}: {day}": "Study day for {title}: {day}",
+  "Curriculum": "Curriculum",
+  "Module lessons: {count}": {
+    "one": "{count} lesson",
+    "other": "{count} lessons"
+  }
 } as const;
 
 export default en;

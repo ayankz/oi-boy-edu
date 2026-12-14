@@ -33,81 +33,87 @@ Use primary for orange text on light paper, primary-container for CTAs and activ
 
 ## Typography
 
-AYA-109's approved multilingual typography uses the same families for English,
-Russian and Kazakh. Permanent Marker 400 is exclusively for the unchanged Latin
-Oi-Boy Academy logo and the Sidebar brand slogan LEARN / GROW / CREATE.
-Golos Text is used for headings (600–700), body text (400),
-buttons/navigation/labels (500–600) and educational content (400–600). Source Code
-Pro 500–600 is used for timers, counters, percentages, dates and numbered codes.
+The English typography reference is `main` immediately before PR #28, commit
+`053305379b0f236efb5c1d01439d06a923a4c5b4`. Restore its font roles, sizes, weights,
+line heights, colors, emphasis and responsive text formatting. The latest AYA-109
+instruction supersedes the earlier proposal to use Golos Text for every locale.
 
-The initially requested Unbounded does not contain Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ in its
-official Google Fonts file. After this was reported, the user explicitly approved
-**Golos Text 600–700 for headings**. Do not introduce Unbounded or a language-specific
-heading fallback. This revision supersedes the earlier Permanent Marker headings,
-Recursive body type, Nunito Sans exercise type and AYA-113's local font overrides.
-
-Values below are size / line height / weight / letter spacing, in pixels. Existing
-sizes, line heights and spacing are retained; only the font families and the
-specified weights change.
-
-| Token / role | Family | Values |
+| Role | English (`en`) | Russian / Kazakh (`ru`, `kk`) |
 |---|---|---|
-| logo (`font-logo`) | Permanent Marker | Existing logo sizes / 400 |
-| Sidebar brand slogan (`font-logo`) | Permanent Marker | 20 / 26 / 400 / 0 |
-| display-lg | Golos Text | 48 / 54 / 700 / -0.5 |
-| display-lg-mobile | Golos Text | 30 / 36 / 700 / -0.25 |
-| headline-lg | Golos Text | 32 / 38 / 600 / 0 |
-| headline-md | Golos Text | 24 / 30 / 600 / 0 |
-| headline-sm | Golos Text | 20 / 26 / 600 / 0 |
-| title-lg | Golos Text | 20 / 28 / 700 / -0.2 |
-| title-md | Golos Text | 16 / 22 / 700 / 0 |
-| body-lg | Golos Text | 16 / 24 / 400 / 0 |
-| body-md | Golos Text | 14 / 20 / 400 / 0 |
-| label-lg | Golos Text | 14 / 20 / 600 / 0.1 |
-| label-md | Golos Text | 12 / 16 / 600 / 0.2 |
-| label-sm | Golos Text | 11 / 16 / 600 / 0.4 |
-| exercise-instruction | Golos Text | 20 / 28 / 600 / 0 |
-| exercise-instruction-mobile | Golos Text | 16 / 24 / 600 / 0 |
-| exercise-question | Golos Text | 36 / 44 / 600 / 0 |
-| exercise-question-mobile | Golos Text | 24 / 32 / 600 / 0 |
-| counters (`font-mono`) | Source Code Pro | Existing label/result sizes / 500–600 |
+| Logo and Sidebar LEARN / GROW / CREATE | Permanent Marker 400 | Permanent Marker 400 |
+| Display / expressive headings | Permanent Marker 400 | Golos Text 600–700 |
+| Interface, titles, buttons and navigation | Recursive 400/600/700, as in the reference | Golos Text 400/600/700 |
+| Practice / Quiz exercises | Nunito Sans 400/600/700 | Golos Text 400/600/700, question tokens 600 |
+| Dashboard body, course/lesson titles, inputs and retained plan editor (AYA-113) | Nunito Sans 400/600/700 | Golos Text 400/600/700 |
+| Monospaced text, codes and tabular figures | Source Code Pro 500/600 | Source Code Pro 500/600 |
 
-Font loading is centralized in the root layout through `next/font/google`, which
-downloads fonts during the existing build and serves them as local Next.js assets.
-Browsers do not request Google Fonts. Load only normal Golos Text 400/500/600/700,
-Permanent Marker 400 and Source Code Pro 500/600. Golos Text and Source Code Pro use
-Latin, Cyrillic and Cyrillic Extended subsets. Their official font cmap tables
-contain all of Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ Іі; coverage evidence is recorded in
-[the i18n guide](apps/web/docs/i18n.md#font-coverage-and-loading).
+Values below are size / line height / weight / letter spacing, in pixels. All
+sizes, line heights, letter spacing and colors match the English reference. Only
+font families and selected heading/question weights vary by locale.
 
-The loader variables are `--oi-logo`, `--oi-body` and `--oi-mono`. The existing
-Tailwind family tokens `--font-display`, `--font-headline`, `--font-title`,
-`--font-body`, `--font-label` and `--font-exercise` all resolve to Golos Text.
-`--font-logo` alone resolves to Permanent Marker; logo and brand slogan instances explicitly use
-weight 400 even when reusing a headline size. `--font-mono` resolves to Source
-Code Pro. Do not restore page-specific font families; icon font rules remain
-separate. Numeric results use 500/600 rather than inheriting a heading's 700.
+| Token | Size / line height | EN weight | RU/KK weight | Letter spacing |
+|---|---|---|---|---|
+| display-lg | 48 / 54 | 400 | 700 | -0.5 |
+| display-lg-mobile | 30 / 36 | 400 | 700 | -0.25 |
+| headline-lg | 32 / 38 | 400 | 600 | 0 |
+| headline-md | 24 / 30 | 400 | 600 | 0 |
+| headline-sm | 20 / 26 | 400 | 600 | 0 |
+| title-lg | 20 / 28 | 700 | 700 | -0.2 |
+| title-md | 16 / 22 | 700 | 700 | 0 |
+| body-lg | 16 / 24 | 400 | 400 | 0 |
+| body-md | 14 / 20 | 400 | 400 | 0 |
+| label-lg | 14 / 20 | 600 | 600 | 0.1 |
+| label-md | 12 / 16 | 600 | 600 | 0.2 |
+| label-sm | 11 / 16 | 600 | 600 | 0.4 |
+| exercise-instruction | 20 / 28 | 600 | 600 | 0 |
+| exercise-instruction-mobile | 16 / 24 | 600 | 600 | 0 |
+| exercise-question | 36 / 44 | 700 | 600 | 0 |
+| exercise-question-mobile | 24 / 32 | 700 | 600 | 0 |
+| Sidebar brand slogan | 20 / 26 | 400 | 400 | 0 |
+
+Font families are selected centrally in `globals.css` through CSS variables and
+`html[lang]`, never through locale conditions in React components. The root layout
+loads Permanent Marker 400, Recursive 400/600/700, Nunito Sans 400/600/700, Golos Text
+400/600/700 and Source Code Pro 500/600 once with `next/font/google`. Next.js serves
+the resulting font files locally. Golos Text is not preloaded for the English UI.
+Golos Text and Source Code Pro include Latin, Cyrillic and Cyrillic Extended; the
+inspected upstream cmap tables contain all Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ Іі.
+
+Loader variables are `--oi-marker`, `--oi-recursive`, `--oi-nunito`, `--oi-golos`,
+and `--oi-mono`. Semantic variables `--oi-display`, `--oi-body` and `--oi-exercise`
+map to Permanent Marker / Recursive / Nunito Sans for `html[lang="en"]`, and Golos
+Text for `html[lang="ru"]` / `html[lang="kk"]`. The existing Tailwind family tokens
+read these semantic variables. `--oi-logo` always maps to Permanent Marker through
+`font-logo font-normal`, independently of locale. Monospaced text always retains
+Source Code Pro. Heading/question weight variables follow the table above.
+
+AYA-113's Dashboard family rules are retained in the central stylesheet, using
+these same semantic variables: the body/title/label families use `--oi-exercise`,
+expressive headings use `--oi-display`, and monospaced text uses `--oi-mono`.
+Dashboard's page stylesheet contains layout rules only. Do not reintroduce
+component-level language checks or page-specific hardcoded font families.
 
 The Sidebar slogan is fixed English brand copy in every locale. Render LEARN,
 GROW and CREATE on three lines with `lang="en"`, outside translation dictionaries.
-Retain its existing Sidebar placement, 24px horizontal padding, 12px bottom
-padding, inherited inverse-on-surface color, 20px size and 26px line height.
+Retain its existing placement, 24px horizontal padding, 12px bottom padding,
+inherited inverse-on-surface color, Permanent Marker 400, 20px size and 26px line
+height. The logo also stays in English and Permanent Marker for all locales.
 
 All five exercise types in both Practice and Quiz use the existing shared
-`ExerciseQuestion` widget and these tokens. Use compact mobile sizes below `lg`
-(1024px), including tablet, and desktop sizes from `lg`, matching the Studio layout
-breakpoint. Inline answer fields and error-correction words inherit question
-typography; answer choices and reviewed questions use 600. Preserve original
-content capitalization; do not apply uppercase transforms to educational content.
-Instructions use brand-orange on charcoal and main questions use inverse-on-surface
-(warm white) in both modes, including selected inline answer text. Retain orange
-blank borders and existing semantic colors, backgrounds, textures and decoration.
+`ExerciseQuestion` widget and tokens. Use compact sizes below `lg` (1024px),
+including tablet, and desktop sizes from `lg`, matching the Studio breakpoint.
+Inline answer fields and error-correction words inherit the question typography.
+Preserve authored capitalization; do not apply uppercase transforms or display
+fonts to educational questions. Retain the existing instruction/question colors,
+answer colors, orange blank borders, backgrounds, textures and decoration.
 
-Headings wrap within available width, including long localized words. Keep the
-existing responsive sizes and natural heights; allow flex heading content to
-shrink with `min-width: 0` when it shares a row with a counter. Do not truncate,
-shorten or rewrite translated headings or WordPress content to fit. Dashboard and
-the retained plan editor use the same global typography as all other pages.
+Preserve the English reference's wrapping and responsive emphasis, including
+orange/underlined Courses in All Courses, the desktop-only Courses filter suffix,
+Complete on course cards, and the compact mobile Curriculum label. These are
+represented as whole translated messages with the existing safe accent marker;
+font selection remains exclusively in CSS. Longer RU/KK headings may wrap through
+locale-scoped rules. Do not rewrite WordPress content or alter learning mechanics
+to fit text. No screenshot/browser verification is implied by source comparison.
 
 ## Spacing, dimensions and shape
 

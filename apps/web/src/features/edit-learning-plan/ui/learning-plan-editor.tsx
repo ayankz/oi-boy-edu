@@ -76,7 +76,7 @@ export function LearningPlanEditor({ plan, courses, saveAction, editable, childr
 
   return <section className="plan-panel min-w-0" aria-labelledby="plan-heading" aria-busy={pending}>
     <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div><p className="mb-1 font-label text-label-sm text-primary">{t("YOUR DAILY STUDY DESK")}</p>
+      <div><p className="mb-1 font-mono text-label-sm text-primary">{t("YOUR DAILY STUDY DESK")}</p>
         <h2 ref={heading} tabIndex={-1} id="plan-heading" className="font-headline text-headline-sm md:text-headline-md">{editing ? t("Edit Learning Plan") : t("Today’s Learning Plan")}</h2></div>
       {!editing && <OiButton ref={trigger} onClick={open} variant="secondary" disabled={!editable}>{activePlan ? t("Edit Plan") : t("Create Plan")}</OiButton>}
     </header>

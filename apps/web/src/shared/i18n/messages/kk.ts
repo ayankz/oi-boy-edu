@@ -277,7 +277,7 @@ const kk = {
   "No saved record": "Сақталған жазба жоқ",
   "Planned · up to {count} lessons": "Жоспарланған · {count} сабаққа дейін",
   "{count} assigned; completion unavailable": "Тағайындалғаны: {count}; аяқталу деректері қолжетімсіз",
-  "All Courses": "Барлық курстар",
+  "All Courses": "<accent>Барлық курстар</accent>",
   "Step Back <accent>In!</accent>": "<accent>Қайта оралыңыз!</accent>",
   "Learn. <accent>Grow.</accent> Create.": "Үйрен. <accent>Өс.</accent> Жаса.",
   "Correct pattern: {answers}": "Дұрыс нұсқа: {answers}",
@@ -306,7 +306,9 @@ const kk = {
   "{weekday} {date}, today: {detail}": "{weekday}, {date}, бүгін: {detail}",
   "{weekday} {date}: {detail}": "{weekday}, {date}: {detail}",
   "{action}: {title}": "{action}: {title}",
-  "Study day for {title}: {day}": "«{title}» курсының оқу күні: {day}"
+  "Study day for {title}: {day}": "«{title}» курсының оқу күні: {day}",
+  "Curriculum": "Курс бағдарламасы",
+  "Module lessons: {count}": "{count} сабақ"
 } satisfies Dictionary;
 
 export default kk;

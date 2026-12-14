@@ -2,6 +2,7 @@
 
 import { formatPercent, useLocale, useTranslations } from "@/shared/i18n";
 import Link from "next/link";
+import { AccentMessage } from "@/shared/ui";
 
 export type CatalogCourse = {
   href: string;
@@ -35,10 +36,10 @@ export function CourseCard({ course, headingLevel = 2 }: { course: CatalogCourse
           {course.description && <p className="line-clamp-3 text-body-md wrap-anywhere text-on-surface-variant">{course.description}</p>}
         </div>
         <div className="flex flex-col gap-2 lg:gap-3 lg:border-t lg:border-outline-variant lg:pt-2">
-          <div className="flex items-center justify-between gap-2 font-mono text-label-md tabular-nums text-on-surface-variant md:flex-wrap">
+          <div className="flex items-center justify-between gap-2 text-label-md tabular-nums text-on-surface-variant md:flex-wrap">
             <span className={showProgress ? "max-md:sr-only" : ""}>{t("Lessons: {count}", { count: total })}</span>
             {showProgress && <>
-              <span className="text-primary max-md:order-last">{t("{percent} complete", { percent: formatPercent(locale, percent / 100) })}</span>
+              <span className="text-primary max-md:order-last"><AccentMessage message={t("{percent} complete", { percent: formatPercent(locale, percent / 100) })} accentClassName="hidden lg:inline" /></span>
               <progress aria-label={t("Lesson completion: {title}", { title })} value={completed} max={total} className="h-2 min-w-0 flex-1 appearance-none overflow-hidden rounded-full bg-surface-dim md:basis-full [&::-moz-progress-bar]:bg-brand-orange [&::-webkit-progress-bar]:bg-surface-dim [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand-orange" />
             </>}
           </div>

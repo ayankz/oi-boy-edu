@@ -54,7 +54,7 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/c
           <p className="font-headline text-headline-md md:text-headline-lg"><WordPressTitle html={course.title} /></p>
         </div>
         <p role="status">{progress === undefined ? t("Progress unavailable. Refresh to retry.") : t(lessonStatus(progress))}</p>
-        {progress?.quizScore != null && <p className="font-mono font-medium">{t("Saved quiz score: {score}", { score: formatPercent(locale, progress.quizScore / 100) })}</p>}
+        {progress?.quizScore != null && <p>{t("Saved quiz score: {score}", { score: formatPercent(locale, progress.quizScore / 100) })}</p>}
         {progress === null && <LessonOpened startAction={startAction} />}
         <div className="grid items-start gap-4 lg:grid-cols-3 lg:gap-6">
           <div className="min-w-0 lg:col-span-2"><LessonWorkspace key={lesson.id} title={<WordPressTitle html={lesson.title} />} videoId={lesson.youtubeVideoId} practiceHref={`/studio/${[courseSlug,moduleSlug,lessonSlug].map(encodeURIComponent).join("/")}/practice`} quizHref={`${studioPath}/quiz`} /></div>

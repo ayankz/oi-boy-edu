@@ -112,7 +112,7 @@ export function Quiz({
                 </button>
               ))}
             </nav>
-            <p className="rounded border border-outline-variant bg-surface-container-low p-3 font-mono font-medium text-body-md">
+            <p className="rounded border border-outline-variant bg-surface-container-low p-3 text-body-md">
               {t("Pass target: {target} ({required} / {total})", { target: formatPercent(locale, 0.8), required: Math.ceil(exercises.length * 0.8), total: exercises.length })}
             </p>
           </StudioSidebar>
@@ -134,7 +134,7 @@ export function Quiz({
               <h1
                 ref={heading}
                 tabIndex={-1}
-                className="font-mono font-semibold text-display-lg-mobile lg:text-display-lg"
+                className="font-headline text-display-lg-mobile lg:text-display-lg"
               >
                 {formatPercent(locale, score / 100)}
               </h1>
@@ -174,7 +174,7 @@ export function Quiz({
                   <p className="mb-2 font-mono text-label-md">
                     {t("Question {number} / {total}", { number: i + 1, total: exercises.length })}
                   </p>
-                  <p className="text-title-md font-semibold">{item.question}</p>
+                  <p className="text-title-md">{item.question}</p>
                   <p
                     className={
                       isCorrect(item, drafts[i].answer)
