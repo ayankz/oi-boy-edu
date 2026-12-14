@@ -55,6 +55,15 @@ jobs:
         run: make -C ../.. test-learning-plan-firestore
         timeout-minutes: 5
 
+      - name: Install Chromium for browser checks
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Full responsive browser checks
+        run: npm run test:visual
+        env:
+          VISUAL_FUNCTIONAL_ONLY: '1'
+        timeout-minutes: 10
+
   deploy:
     name: Deploy to Cloud Run
     needs: web

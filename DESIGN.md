@@ -58,6 +58,12 @@ All five exercise types in both Practice and Quiz use the existing shared `Exerc
 
 This typography revision follows the explicit Nunito Sans requirement and the attached readability reference. It supersedes the brush typography in the original AYA-105/AYA-106 Stitch screens and the reference image's Inter recommendation. Brand headings outside the exercise retain their existing fonts.
 
+AYA-113 extends Nunito Sans locally to Dashboard educational content, lesson/course
+titles, inputs and the inline Learning Plan Editor (400/600/700, using existing
+body/title/label sizes). Permanent Marker remains for expressive brand and section
+headings; Source Code Pro remains for dates and tabular figures. Shared navigation
+and other pages retain their existing typography. Do not change global font tokens.
+
 ## Spacing, dimensions and shape
 
 Spacing: gutter-xs 4px, gutter-sm 8px, gutter-md 16px, gutter-lg 24px, gutter-xl 32px, section 40px, page-margin 24px. Standard cards use 24px padding; large posters use 32px. The desktop rail is 240px wide and at least viewport height; content max-width is 1200px. Primary and secondary buttons use 10px vertical and 20px horizontal padding, with 40–44px minimum height. Header avatar: 36px. Desktop circular icon buttons: 40px; mobile: 32–36px. Option letter badges: 36px desktop, 32px mobile.
@@ -87,6 +93,30 @@ Use Material Symbols Outlined, 1em, with variable weight 100–700 and FILL 0–
 
 The desktop reference at 1440px uses a fixed charcoal rail, a fluid 1200px maximum canvas with 32px padding, and a 12-column dashboard grid: 8+4 columns on the first row and 5+7 on the second. Tablet reference at 768px uses compact or collapsible navigation, 24px page margins and a one- or two-column layout; the Stitch system describes 20px grid gutters. Mobile reference at 390px uses a sticky dark header, menu drawer, compact profile avatar, 16px page margins and vertical gaps, and a single-column flow. The dashboard can use horizontal-scroll or stacked poster cards.
 
+The latest approved AYA-113 Dashboard supersedes the original grid and earlier plan
+UI: use 8+4 columns from 1024px, with compact Continue Learning above My Courses in
+the main column and Learning Progress in the secondary column. Below 1024px, stack
+that main content followed by Learning Progress. Use natural card heights and start
+alignment; never stretch cards to fill empty space. Keep 32/24/16px page gutters.
+Continue Learning shows one resumable lesson, brief course/module context and one
+working link, without large artwork, synopsis, estimated duration or statistics.
+My Courses includes all started published courses, including completed courses.
+Each has its own progress ring: completed lessons use green #2F7D32, in-progress
+lessons use brand-orange, and unstarted lessons use outline-variant gray. The center
+shows the completed percentage; show 100% only when every currently published
+lesson is completed, and no percentage when there are no published lessons. Keep
+text labels/counts alongside colors. Explore Courses is a plain text link without
+an icon. Do not show Learning Plan, its editor, daily goals or the week calendar on
+Dashboard. The server Learning Plan Engine and saved records remain untouched;
+Dashboard reads only the published catalog and user Progress.
+
+For users with a successfully loaded empty Progress collection, show Welcome and
+Available Courses immediately below it across the full content width, reusing the
+Course Catalog cards. Hide the returning-user panels and Explore Courses link; do
+not select a course automatically. Any existing Progress switches to Welcome back
+and the 8+4 Dashboard above. A failed Progress read is an error, never the new-user
+state. The orange ring segment is labeled In progress.
+
 Reference widths are not media-query thresholds: the technical specification identifies mobile base below 640px, `md` at 768px, `lg` at 1024px and `xl` at 1280px. The reference navigation includes Dashboard, Courses, Practice, Progress and Profile; AYA-98 does not authorize creating the latter three routes. Focused learning views illustrate a dark top header and 8+4 workspace; their product mechanics require separate approval under the issue's scope guard.
 
 Learning Studio uses one shared `StudioWorkspace` grid (2:1 columns at `lg`, stacked below `lg`) and `StudioSidebar` paper card (surface-bright, outline-variant border, standard radius and padding). The latest layout review replaces the Practice guide and spray-can image block with Hint and the primary action: Check answer, then Next question or Finish practice after checking. These controls remain inside the exercise form and stack below the exercise and feedback on tablet/mobile; there is only one copy of each control. Practice empty/completed states show no exercise sidebar. Quiz retains its desktop question navigator and pass target, existing mobile navigation actions, and full-width results/empty states. This review supersedes the original Stitch Practice guide/image composition and Quiz instruction/question colors; preserve all other Studio decoration and assets.
@@ -110,4 +140,4 @@ Maintain keyboard focus and contrast, accessible names for icon-only controls, m
 
 - [Design System](https://stitch.google.com/projects/17117729013776340174?node-id=node_18226677573170814403)
 - [Visual UI Kit](https://stitch.google.com/projects/17117729013776340174?node-id=node_12956726655404418139)
-- Dashboard: [desktop](https://stitch.google.com/projects/17117729013776340174?node-id=node_2671510482955071516), [tablet](https://stitch.google.com/projects/17117729013776340174?node-id=node_10447258958834843404), [mobile](https://stitch.google.com/projects/17117729013776340174?node-id=node_3195132186424419231).
+- Dashboard basis (AYA-100): [desktop](https://stitch.google.com/projects/17117729013776340174?node-id=node_7874771580079358697), [tablet](https://stitch.google.com/projects/17117729013776340174?node-id=node_8489067531883642482), [mobile](https://stitch.google.com/projects/17117729013776340174?node-id=node_8977046443094948566). AYA-113's explicitly approved composition and typography revisions above supersede the large poster and demo content in these references. Stitch MCP currently exposes HTML/CSS but no original screenshots for these nodes.

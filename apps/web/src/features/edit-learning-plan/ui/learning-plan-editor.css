@@ -1,0 +1,24 @@
+.plan-editor .plan-input {
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 8px;
+  background: var(--color-surface-bright);
+  color: var(--color-on-surface);
+  padding: 8px 12px;
+  font: inherit;
+}
+.plan-editor .plan-input[aria-invalid="true"] { border-color: var(--color-error); }
+.plan-editor select.plan-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%231D1B19' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 8px;
+  padding-right: 44px;
+}
+.plan-editor label:has(input[type="checkbox"]:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.plan-editor input[type="checkbox"] { accent-color: var(--color-primary-container); }
+.weekday-choice { position: relative; }
+.weekday-choice input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; cursor: pointer; opacity: 0; }
+.weekday-choice span { pointer-events: none; }

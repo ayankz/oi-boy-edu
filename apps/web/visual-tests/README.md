@@ -24,6 +24,16 @@ rendering is platform-dependent, so macOS candidates cannot serve as Linux basel
 Stitch returned the reference HTML, but did not expose screenshot files through MCP;
 the reference screenshot comparison remains outstanding.
 
+AYA-113 adds Dashboard/editor candidates (`dashboard-*` and
+`learning-plan-editor-*`) at all three sizes. These are actual running-application
+screenshots with isolated test adapters, not approved baselines or production data.
+The Dashboard cases also cover independent schedules, validation, revision
+conflicts, failed saves, clearing settings and Progress refresh on tab return.
+GitHub Actions runs the full browser suite with `VISUAL_FUNCTIONAL_ONLY=1`, which
+skips snapshot comparisons until platform-specific baselines are approved; all
+functional assertions still run. Local candidate comparisons remain available with
+`VISUAL_CANDIDATES=1`. Never promote candidates automatically.
+
 Approved Stitch nodes for desktop / tablet / mobile:
 
 - Login: `node_5935951741276793919`, `node_9788190986950090957`, `node_6929425884753201757`.

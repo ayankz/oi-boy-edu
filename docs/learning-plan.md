@@ -1,7 +1,8 @@
 # Personal learning plan (AYA-112)
 
-This stage adds domain rules and server-only persistence/use cases. It does not
-connect the Dashboard, add public endpoints, modify Progress or provision resources.
+AYA-112 adds domain rules and server-only persistence/use cases. The latest AYA-113
+product revision disconnects plans/editor from Dashboard; the Engine and saved
+plans remain intact, with no plan reads or writes from Dashboard.
 The implementation plan and acceptance criteria are recorded in
 [AYA-112](https://linear.app/ayan87/issue/AYA-112/personal-learning-plan-per-course-schedules-and-persisted-daily).
 
@@ -112,9 +113,18 @@ transactions. Real SDK transaction behavior is covered separately by the Firesto
 Emulator suite below. No production/cloud database writes are performed.
 Existing WordPress client tests verify publication validation and request behavior.
 
-Next stage: expose these use cases through authenticated application interactions,
-resolve assigned IDs against current published content, join Progress for display,
-and implement/approve Dashboard changes under the mandatory UI workflow.
+The retained, currently disconnected editor saves through an authenticated Server Action with
+`expectedRevision`, preserving drafts on errors/conflicts. Loading latest settings
+keeps a recoverable draft; restoring it requires review and an explicit save.
+Confirmed save revisions prevent reopening stale form props during router refresh.
+The retained weekly read projection reads only saved past days and today's snapshot; future
+days show schedule capacity, never formed lessons. Historical completion requires
+Progress `completedAt` no later than the saved day in its original timezone.
+Unknown history and dependency failures remain distinct from rest or zero progress.
+Dashboard no longer calls these plan/editor/week services: it uses only the
+published WordPress catalog and existing Firestore Progress for started courses.
+Responsive screenshot candidates and their approval status are documented in
+`apps/web/visual-tests/README.md`. Visual approval is still required before merge.
 
 ## Firestore Emulator integration tests
 

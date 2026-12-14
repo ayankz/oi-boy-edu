@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 const id = z.number().int().positive();
+export const MAX_PLAN_COURSES = 20;
+export const MAX_LESSONS_PER_DAY = 10;
 export const PlanSettingsSchema = z.strictObject({
   timeZone: z.string().min(1).max(100).refine(value => {
     try { new Intl.DateTimeFormat("en", { timeZone: value }); return !/^[+-]/.test(value); }
@@ -10,8 +12,8 @@ export const PlanSettingsSchema = z.strictObject({
     courseId: id,
     weekdays: z.array(z.number().int().min(1).max(7)).min(1).max(7)
       .refine(days => new Set(days).size === days.length, "Duplicate weekday"),
-    lessonsPerDay: z.number().int().min(1).max(10),
-  })).max(20).refine(courses => new Set(courses.map(course => course.courseId)).size === courses.length,
+    lessonsPerDay: z.number().int().min(1).max(MAX_LESSONS_PER_DAY),
+  })).max(MAX_PLAN_COURSES).refine(courses => new Set(courses.map(course => course.courseId)).size === courses.length,
     "Duplicate course"),
 });
 
@@ -31,8 +33,8 @@ export const DailyPlanSchema = z.object({
   planRevision: id,
   courses: z.array(z.object({
     courseId: id,
-    lessons: z.array(z.object({ moduleId: id, lessonId: id })).max(10),
-  })).max(20),
+    lessons: z.array(z.object({ moduleId: id, lessonId: id })).max(MAX_LESSONS_PER_DAY),
+  })).max(MAX_PLAN_COURSES),
 }).refine(day => new Set(day.courses.map(course => course.courseId)).size === day.courses.length,
   "Duplicate course").refine(day => {
     const lessons = day.courses.flatMap(course => course.lessons.map(lesson => lesson.lessonId));
