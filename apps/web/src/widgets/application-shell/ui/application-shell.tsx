@@ -55,7 +55,7 @@ export function ApplicationShell({ section, userLabel, children }: { section: Se
       <aside className="on-charcoal charcoal-speckle fixed inset-y-0 left-0 hidden w-rail flex-col justify-between overflow-y-auto border-r border-charcoal-soft bg-inverse-surface text-inverse-on-surface lg:flex">
         <div className="flex flex-col gap-gutter-xl p-gutter-lg"><Brand /><Navigation section={section} /></div>
         <div aria-hidden="true" className="pt-gutter-lg">
-          <div className="px-gutter-lg pb-3 font-headline text-headline-sm">{t("LEARN")}<br />{t("GROW")}<br />{t("CREATE")}</div>
+          <div lang="en" className="px-gutter-lg pb-3 font-logo font-normal text-headline-sm">LEARN<br />GROW<br />CREATE</div>
           <Image src="/academy-skyline.jpg" width={512} height={382} alt="" className="h-36 w-full object-cover opacity-80" />
         </div>
       </aside>

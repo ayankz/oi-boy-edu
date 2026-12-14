@@ -35,7 +35,8 @@ Use primary for orange text on light paper, primary-container for CTAs and activ
 
 AYA-109's approved multilingual typography uses the same families for English,
 Russian and Kazakh. Permanent Marker 400 is exclusively for the unchanged Latin
-Oi-Boy Academy logo. Golos Text is used for headings (600–700), body text (400),
+Oi-Boy Academy logo and the Sidebar brand slogan LEARN / GROW / CREATE.
+Golos Text is used for headings (600–700), body text (400),
 buttons/navigation/labels (500–600) and educational content (400–600). Source Code
 Pro 500–600 is used for timers, counters, percentages, dates and numbered codes.
 
@@ -52,6 +53,7 @@ specified weights change.
 | Token / role | Family | Values |
 |---|---|---|
 | logo (`font-logo`) | Permanent Marker | Existing logo sizes / 400 |
+| Sidebar brand slogan (`font-logo`) | Permanent Marker | 20 / 26 / 400 / 0 |
 | display-lg | Golos Text | 48 / 54 / 700 / -0.5 |
 | display-lg-mobile | Golos Text | 30 / 36 / 700 / -0.25 |
 | headline-lg | Golos Text | 32 / 38 / 600 / 0 |
@@ -81,10 +83,15 @@ contain all of Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ Іі; coverage evidence i
 The loader variables are `--oi-logo`, `--oi-body` and `--oi-mono`. The existing
 Tailwind family tokens `--font-display`, `--font-headline`, `--font-title`,
 `--font-body`, `--font-label` and `--font-exercise` all resolve to Golos Text.
-`--font-logo` alone resolves to Permanent Marker; logo instances explicitly use
+`--font-logo` alone resolves to Permanent Marker; logo and brand slogan instances explicitly use
 weight 400 even when reusing a headline size. `--font-mono` resolves to Source
 Code Pro. Do not restore page-specific font families; icon font rules remain
 separate. Numeric results use 500/600 rather than inheriting a heading's 700.
+
+The Sidebar slogan is fixed English brand copy in every locale. Render LEARN,
+GROW and CREATE on three lines with `lang="en"`, outside translation dictionaries.
+Retain its existing Sidebar placement, 24px horizontal padding, 12px bottom
+padding, inherited inverse-on-surface color, 20px size and 26px line height.
 
 All five exercise types in both Practice and Quiz use the existing shared
 `ExerciseQuestion` widget and these tokens. Use compact mobile sizes below `lg`
