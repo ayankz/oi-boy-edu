@@ -110,6 +110,13 @@ an icon. Do not show Learning Plan, its editor, daily goals or the week calendar
 Dashboard. The server Learning Plan Engine and saved records remain untouched;
 Dashboard reads only the published catalog and user Progress.
 
+For users with a successfully loaded empty Progress collection, show Welcome and
+Available Courses immediately below it across the full content width, reusing the
+Course Catalog cards. Hide the returning-user panels and Explore Courses link; do
+not select a course automatically. Any existing Progress switches to Welcome back
+and the 8+4 Dashboard above. A failed Progress read is an error, never the new-user
+state. The orange ring segment is labeled In progress.
+
 Reference widths are not media-query thresholds: the technical specification identifies mobile base below 640px, `md` at 768px, `lg` at 1024px and `xl` at 1280px. The reference navigation includes Dashboard, Courses, Practice, Progress and Profile; AYA-98 does not authorize creating the latter three routes. Focused learning views illustrate a dark top header and 8+4 workspace; their product mechanics require separate approval under the issue's scope guard.
 
 Learning Studio uses one shared `StudioWorkspace` grid (2:1 columns at `lg`, stacked below `lg`) and `StudioSidebar` paper card (surface-bright, outline-variant border, standard radius and padding). The latest layout review replaces the Practice guide and spray-can image block with Hint and the primary action: Check answer, then Next question or Finish practice after checking. These controls remain inside the exercise form and stack below the exercise and feedback on tablet/mobile; there is only one copy of each control. Practice empty/completed states show no exercise sidebar. Quiz retains its desktop question navigator and pass target, existing mobile navigation actions, and full-width results/empty states. This review supersedes the original Stitch Practice guide/image composition and Quiz instruction/question colors; preserve all other Studio decoration and assets.

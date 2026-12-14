@@ -29,7 +29,7 @@ function ProgressRing({ course }: { course: StartedCourse }) {
   const completed = course.total ? course.completed / course.total * circumference : 0;
   const started = course.total ? course.inProgress / course.total * circumference : 0;
   return <svg viewBox="0 0 112 112" className="course-progress-ring" role="img"
-    aria-label={course.percent === null ? "No published lessons" : `${course.percent}% complete: ${course.completed} completed, ${course.inProgress} started, ${course.notStarted} not started`}>
+    aria-label={course.percent === null ? "No published lessons" : `${course.percent}% complete: ${course.completed} completed, ${course.inProgress} in progress, ${course.notStarted} not started`}>
     <circle cx="56" cy="56" r="44" fill="none" stroke="currentColor" strokeWidth="10" className="course-progress-pending" />
     <g transform="rotate(-90 56 56)" fill="none" strokeWidth="10">
       {completed > 0 && <circle cx="56" cy="56" r="44" stroke="currentColor" strokeDasharray={`${completed} ${circumference}`} className="course-progress-completed" />}
@@ -51,7 +51,7 @@ export function LearningProgress({ courses, available }: CourseProps) {
             <ProgressRing course={item} />
             {item.total ? <dl className="min-w-0 flex-1 space-y-2 text-body-md">
               <div className="flex items-center justify-between gap-2"><dt className="flex items-center gap-2"><span aria-hidden="true" className="course-progress-completed">●</span>Completed</dt><dd className="font-mono text-label-sm">{item.completed}</dd></div>
-              <div className="flex items-center justify-between gap-2"><dt className="flex items-center gap-2"><span aria-hidden="true" className="course-progress-started">●</span>Started</dt><dd className="font-mono text-label-sm">{item.inProgress}</dd></div>
+              <div className="flex items-center justify-between gap-2"><dt className="flex items-center gap-2"><span aria-hidden="true" className="course-progress-started">●</span>In progress</dt><dd className="font-mono text-label-sm">{item.inProgress}</dd></div>
               <div className="flex items-center justify-between gap-2"><dt className="flex items-center gap-2"><span aria-hidden="true" className="course-progress-pending">●</span>Not started</dt><dd className="font-mono text-label-sm">{item.notStarted}</dd></div>
             </dl> : <p className="flex-1 text-body-md text-on-surface-variant">No published lessons</p>}
           </div>

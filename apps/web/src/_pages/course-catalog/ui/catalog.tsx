@@ -1,58 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { CourseCard, type CatalogCourse } from "@/widgets/course-catalog";
 import { OiButton, PaperCard, SearchInput } from "@/shared/ui";
 
 const filters = ["All", "Not started", "In progress", "Completed"] as const;
 type Filter = typeof filters[number];
 
-export type CatalogCourse = {
-  href: string;
-  actionHref: string;
-  title: string;
-  description: string;
-  lessonTitles: string[];
-  total: number;
-  completed: number;
-  status: Exclude<Filter, "All"> | "Progress unavailable";
-};
-
-function CourseCard({ course }: { course: CatalogCourse }) {
-  const { title, href, actionHref, status, total, completed } = course;
-  const ongoing = status === "In progress";
-  const showProgress = ongoing || status === "Completed";
-  const percent = total ? Math.round(completed / total * 100) : 0;
-  const action = ongoing ? "Continue Course" : status === "Not started" && total ? "Start Course" : "View Course";
-
-  return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-bright">
-      <div className="h-32 shrink-0 border-b border-outline-variant bg-paper-warm bg-[url('/catalog-books.jpg')] bg-cover bg-center p-2.5 md:h-36 lg:h-44 lg:p-3">
-        <span className="inline-block rounded-sm border border-outline-variant bg-surface-bright px-2 py-0.5 text-label-md lg:px-2.5 lg:py-1">{status}</span>
-      </div>
-      <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5 md:gap-3 md:p-4">
-        <div className="space-y-1.5">
-          <h2 className="font-title text-title-md wrap-anywhere lg:text-title-lg"><Link href={href} className="hover:underline">{title}</Link></h2>
-          {course.description && <p className="line-clamp-3 text-body-md wrap-anywhere text-on-surface-variant">{course.description}</p>}
-        </div>
-        <div className="flex flex-col gap-2 lg:gap-3 lg:border-t lg:border-outline-variant lg:pt-2">
-          <div className="flex items-center justify-between gap-2 text-label-md tabular-nums text-on-surface-variant md:flex-wrap">
-            <span className={showProgress ? "max-md:sr-only" : ""}>{total} {total === 1 ? "Lesson" : "Lessons"}</span>
-            {showProgress && <>
-              <span className="text-primary max-md:order-last">{percent}%<span className="hidden lg:inline"> Complete</span></span>
-              <progress aria-label={`${title} lesson completion`} value={completed} max={total} className="h-2 min-w-0 flex-1 appearance-none overflow-hidden rounded-full bg-surface-dim md:basis-full [&::-moz-progress-bar]:bg-brand-orange [&::-webkit-progress-bar]:bg-surface-dim [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand-orange" />
-            </>}
-          </div>
-          <Link href={actionHref} aria-label={`${action}: ${title}`}
-            className={`oi-button flex min-h-11 items-center justify-center gap-2 rounded-default px-4 text-label-md lg:text-label-lg ${ongoing ? "bg-primary-container text-on-primary-container hover:bg-primary" : "border border-on-surface bg-surface-container-low hover:bg-inverse-surface hover:text-inverse-on-surface"}`}>
-            {ongoing && <span aria-hidden="true" className="hidden lg:inline">▶</span>}{action}
-            {!ongoing && <span aria-hidden="true" className="hidden lg:inline">→</span>}
-          </Link>
-        </div>
-      </div>
-    </article>
-  );
-}
+export type { CatalogCourse };
 
 export function Catalog({ courses, initialQuery = "" }: { courses: CatalogCourse[]; initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
