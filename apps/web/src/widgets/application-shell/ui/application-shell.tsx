@@ -26,7 +26,7 @@ function Crown() {
 function Brand() {
   const t = useTranslations();
   return (
-    <Link href="/" aria-label={t("Oi-Boy Academy home")} className="inline-flex min-h-11 items-center gap-2 font-headline text-headline-sm lg:flex-col lg:items-start lg:gap-0 lg:text-headline-md">
+    <Link href="/" aria-label={t("Oi-Boy Academy home")} className="inline-flex min-h-11 items-center gap-2 font-logo font-normal text-headline-sm lg:flex-col lg:items-start lg:gap-0 lg:text-headline-md">
       <Crown /><span>Oi-Boy<span className="hidden md:inline lg:block"> Academy</span></span>
     </Link>
   );

@@ -21,7 +21,7 @@ export default async function LoginPage() {
             <svg width="34" height="22" viewBox="0 0 34 22" fill="none" aria-hidden="true" className="ml-6 -mb-1">
               <path d="M3 18L6 5L14 12L18 3L23 12L30 6L28 19H3Z" stroke="#E27122" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"></path>
             </svg>
-            <span className="font-headline text-headline-md text-light-inverse-on-surface leading-none">
+            <span className="font-logo font-normal text-headline-md text-light-inverse-on-surface leading-none">
               Oi-Boy<br />Academy
             </span>
           </Link>
@@ -53,7 +53,7 @@ export default async function LoginPage() {
             <svg width="24" height="16" viewBox="0 0 34 22" fill="none" aria-hidden="true">
               <path d="M3 18L6 5L14 12L18 3L23 12L30 6L28 19H3Z" stroke="#E27122" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"></path>
             </svg>
-            <span className="font-headline text-headline-sm text-light-inverse-on-surface">Oi-Boy Academy</span>
+            <span className="font-logo font-normal text-headline-sm text-light-inverse-on-surface">Oi-Boy Academy</span>
           </Link>
           <span className="font-label text-label-md text-brand-orange">{t("Studio")}</span>
         </div>
@@ -66,7 +66,7 @@ export default async function LoginPage() {
           <svg width="26" height="18" viewBox="0 0 34 22" fill="none" aria-hidden="true">
             <path d="M3 18L6 5L14 12L18 3L23 12L30 6L28 19H3Z" stroke="#E27122" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"></path>
           </svg>
-          <span className="font-headline text-headline-sm text-light-inverse-on-surface">Oi-Boy Academy</span>
+          <span className="font-logo font-normal text-headline-sm text-light-inverse-on-surface">Oi-Boy Academy</span>
         </Link>
         <span className="font-label text-label-md text-light-surface-dim">{t("Learn. Grow. Create.")}</span>
       </header>

@@ -59,7 +59,7 @@ export function Practice({
           <h1 className="font-headline text-headline-md">
             {exercises.length ? t("Practice complete") : t("Practice")}
           </h1>
-          <p role="status">
+          <p role="status" className={exercises.length ? "font-mono font-medium" : undefined}>
             {exercises.length
               ? t("Score: {score} / {total}", { score: scoreExercises(exercises, answers), total: exercises.length })
               : t("No practice questions are available for this lesson.")}

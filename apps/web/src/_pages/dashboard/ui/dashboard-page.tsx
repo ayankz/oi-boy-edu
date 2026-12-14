@@ -37,7 +37,7 @@ export default async function Home() {
     <div className="learning-dashboard flex flex-col gap-6">
       <RefreshProgress />
       <section aria-label={t("Welcome")} className="flex flex-wrap items-end justify-between gap-3">
-        <div><p className="mb-1 font-mono text-label-sm text-primary">{t("LEARN AT YOUR OWN PACE")}</p>
+        <div><p className="mb-1 font-label text-label-sm text-primary">{t("LEARN AT YOUR OWN PACE")}</p>
           <h1 className="font-headline text-display-lg-mobile lg:text-headline-lg">{userName ? <AccentMessage message={t(hasStarted ? "Welcome back, <accent>{name}</accent>!" : "Welcome, <accent>{name}</accent>!", { name: userName })} accentClassName="text-primary" /> : t(hasStarted ? "Welcome back!" : "Welcome!")}</h1>
           <p className="mt-2 text-body-md text-on-surface-variant">{isNewUser ? t("Choose a course below and start learning at your own pace.") : t("A little focus. A little progress. Your next step starts here.")}</p></div>
         {hasStarted && <Link className="inline-flex min-h-11 items-center text-label-lg text-primary underline underline-offset-4" href="/courses">{t("Explore Courses")}</Link>}

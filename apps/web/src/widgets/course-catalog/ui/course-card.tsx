@@ -35,7 +35,7 @@ export function CourseCard({ course, headingLevel = 2 }: { course: CatalogCourse
           {course.description && <p className="line-clamp-3 text-body-md wrap-anywhere text-on-surface-variant">{course.description}</p>}
         </div>
         <div className="flex flex-col gap-2 lg:gap-3 lg:border-t lg:border-outline-variant lg:pt-2">
-          <div className="flex items-center justify-between gap-2 text-label-md tabular-nums text-on-surface-variant md:flex-wrap">
+          <div className="flex items-center justify-between gap-2 font-mono text-label-md tabular-nums text-on-surface-variant md:flex-wrap">
             <span className={showProgress ? "max-md:sr-only" : ""}>{t("Lessons: {count}", { count: total })}</span>
             {showProgress && <>
               <span className="text-primary max-md:order-last">{t("{percent} complete", { percent: formatPercent(locale, percent / 100) })}</span>

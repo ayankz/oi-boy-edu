@@ -113,7 +113,7 @@ export function ExerciseQuestion({
           <span
             className={
               quiz
-                ? "ml-auto font-mono text-label-sm text-surface-dim lg:rounded lg:border lg:border-outline lg:px-3 lg:py-1"
+                ? "ml-auto font-label text-label-sm text-surface-dim lg:rounded lg:border lg:border-outline lg:px-3 lg:py-1"
                 : "ml-auto text-brand-orange lg:rounded lg:border lg:px-3 lg:py-1"
             }
           >
@@ -218,13 +218,13 @@ export function ExerciseQuestion({
                 />
                 <span
                   aria-hidden="true"
-                  className={`grid size-8 shrink-0 place-items-center rounded font-bold lg:size-9 ${active ? (checked && !correct ? "bg-error text-on-error" : "bg-primary-container text-on-primary-container") : "bg-surface-container"}`}
+                  className={`grid size-8 shrink-0 place-items-center rounded font-semibold lg:size-9 ${active ? (checked && !correct ? "bg-error text-on-error" : "bg-primary-container text-on-primary-container") : "bg-surface-container"}`}
                 >
                   {String.fromCharCode(65 + i)}
                 </span>
                 <span
                   className={
-                    "min-w-0 wrap-anywhere text-title-md lg:text-title-lg" +
+                    "min-w-0 wrap-anywhere text-title-md font-semibold lg:text-title-lg" +
                     (quiz && active ? " text-primary" : "")
                   }
                 >

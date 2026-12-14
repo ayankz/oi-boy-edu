@@ -69,9 +69,9 @@ export function LearningWeek({ days, timeZone, available, t = createTranslator("
           : t(day.kind === "rest" ? "Rest day" : day.kind === "empty" ? "No assignments" : "No saved record");
         return <li key={day.date} aria-label={t(day.today ? "{weekday} {date}, today: {detail}" : "{weekday} {date}: {detail}", { weekday: label, date: formatDate(locale, day.date), detail })} title={detail}
         className={`min-w-0 rounded-default border px-0.5 py-2 text-center ${day.today ? "on-charcoal border-primary-container bg-inverse-surface text-inverse-on-surface" : day.kind === "completed" ? "border-primary-container bg-surface-container" : "border-outline-variant bg-surface-bright"}`}>
-        <span className="block font-mono text-label-sm">{label}</span><span className="mt-1 block font-mono text-label-md">{day.number}</span>
+        <span className="block font-label text-label-sm">{label}</span><span className="mt-1 block font-mono text-label-md">{day.number}</span>
         <span aria-hidden="true" className={`my-1 block text-title-lg ${day.today ? "text-brand-orange" : "text-primary"}`}>{indicators[day.kind]}</span>
-        <span aria-hidden="true" className="block font-mono text-[10px] leading-4">{day.kind === "completed" || day.kind === "assigned" ? `${day.completedCount ?? "?"}/${day.assignedCount ?? "?"}` : day.kind === "planned" ? t("Plan") : day.kind === "rest" ? t("Rest") : day.kind === "empty" ? t("None") : "—"}</span>
+        <span aria-hidden="true" className="block font-mono font-medium text-[10px] leading-4">{day.kind === "completed" || day.kind === "assigned" ? `${day.completedCount ?? "?"}/${day.assignedCount ?? "?"}` : day.kind === "planned" ? t("Plan") : day.kind === "rest" ? t("Rest") : day.kind === "empty" ? t("None") : "—"}</span>
       </li>; })}</ol>
       <p className="mt-3 text-label-md leading-5 text-on-surface-variant">{t("✓ Completed · ○ Assigned · • Planned · — Rest")}<br />{t("? No record · – No assignments")}</p>
       <p className="mt-2 break-words text-label-md text-on-surface-variant">{timeZone}  {t("· Future days show a schedule, not assigned lessons.")}</p>

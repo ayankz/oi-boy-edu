@@ -12,7 +12,7 @@ export function WordPressContent({ html }: { html: string }) {
 
   return (
     <div
-      className="space-y-2 [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"
+      className="space-y-2 [&_strong]:font-semibold [&_b]:font-semibold [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"
       dangerouslySetInnerHTML={{ __html: content }}
     />
   );

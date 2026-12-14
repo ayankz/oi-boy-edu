@@ -126,7 +126,7 @@ export function StudioLayout({
               : "contents lg:flex lg:w-full lg:max-w-sm lg:items-center lg:gap-3"
           }
         >
-          <span className="order-2 shrink-0 font-mono text-label-md lg:order-none">
+          <span className="order-2 shrink-0 font-mono font-medium text-label-md lg:order-none">
             {String(current).padStart(2, "0")} /{" "}
             {String(total).padStart(2, "0")}
           </span>

@@ -4,7 +4,7 @@ This consolidates the approved sources in [AYA-98](https://linear.app/ayan87/iss
 
 ## Identity and principles
 
-An independent English-learning platform with the character of a contemporary street-art studio and editorial print shop: warm archival paper, charcoal stencil blocks, burnt-orange brush strokes, handwritten display type, monochrome stencil art and torn-paper collage. Use strong figure-ground contrast and keep decoration separate from functional controls. Copy is encouraging, creative and plain-spoken; use Title Case for navigation, course titles and actions, sentence case for subtitles and search placeholders. Use tabular numerals for percentages and unit numbers.
+An independent English-learning platform with the character of a contemporary street-art studio and editorial print shop: warm archival paper, charcoal stencil blocks, burnt-orange brush strokes, a handwritten logo, monochrome stencil art and torn-paper collage. Use strong figure-ground contrast and keep decoration separate from functional controls. Copy is encouraging, creative and plain-spoken; use Title Case for navigation, course titles and actions, sentence case for subtitles and search placeholders. Use tabular numerals for percentages and unit numbers.
 
 ## Colour tokens
 
@@ -33,36 +33,74 @@ Use primary for orange text on light paper, primary-container for CTAs and activ
 
 ## Typography
 
-Permanent Marker 400 is for display and expressive brand headings; Recursive 400/600/700 for titles, body, navigation and labels; Source Code Pro 500/600 for codes and tabular figures. Nunito Sans 400/600/700 is for educational content in Practice and Quiz exercises, including instructions, questions, answers, hints and explanations. Fallbacks are sans-serif and monospace respectively. Values below are size / line height / weight / letter spacing, in pixels.
+AYA-109's approved multilingual typography uses the same families for English,
+Russian and Kazakh. Permanent Marker 400 is exclusively for the unchanged Latin
+Oi-Boy Academy logo. Golos Text is used for headings (600–700), body text (400),
+buttons/navigation/labels (500–600) and educational content (400–600). Source Code
+Pro 500–600 is used for timers, counters, percentages, dates and numbered codes.
 
-| Token | Family | Values |
+The initially requested Unbounded does not contain Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ in its
+official Google Fonts file. After this was reported, the user explicitly approved
+**Golos Text 600–700 for headings**. Do not introduce Unbounded or a language-specific
+heading fallback. This revision supersedes the earlier Permanent Marker headings,
+Recursive body type, Nunito Sans exercise type and AYA-113's local font overrides.
+
+Values below are size / line height / weight / letter spacing, in pixels. Existing
+sizes, line heights and spacing are retained; only the font families and the
+specified weights change.
+
+| Token / role | Family | Values |
 |---|---|---|
-| display-lg | Permanent Marker | 48 / 54 / 400 / -0.5 |
-| display-lg-mobile | Permanent Marker | 30 / 36 / 400 / -0.25 |
-| headline-lg | Permanent Marker | 32 / 38 / 400 / 0 |
-| headline-md | Permanent Marker | 24 / 30 / 400 / 0 |
-| headline-sm | Permanent Marker | 20 / 26 / 400 / 0 |
-| title-lg | Recursive | 20 / 28 / 700 / -0.2 |
-| title-md | Recursive | 16 / 22 / 700 / 0 |
-| body-lg | Recursive | 16 / 24 / 400 / 0 |
-| body-md | Recursive | 14 / 20 / 400 / 0 |
-| label-lg | Recursive | 14 / 20 / 600 / 0.1 |
-| label-md | Recursive | 12 / 16 / 600 / 0.2 |
-| label-sm | Source Code Pro | 11 / 16 / 600 / 0.4 |
-| exercise-instruction | Nunito Sans | 20 / 28 / 600 / 0 |
-| exercise-instruction-mobile | Nunito Sans | 16 / 24 / 600 / 0 |
-| exercise-question | Nunito Sans | 36 / 44 / 700 / 0 |
-| exercise-question-mobile | Nunito Sans | 24 / 32 / 700 / 0 |
+| logo (`font-logo`) | Permanent Marker | Existing logo sizes / 400 |
+| display-lg | Golos Text | 48 / 54 / 700 / -0.5 |
+| display-lg-mobile | Golos Text | 30 / 36 / 700 / -0.25 |
+| headline-lg | Golos Text | 32 / 38 / 600 / 0 |
+| headline-md | Golos Text | 24 / 30 / 600 / 0 |
+| headline-sm | Golos Text | 20 / 26 / 600 / 0 |
+| title-lg | Golos Text | 20 / 28 / 700 / -0.2 |
+| title-md | Golos Text | 16 / 22 / 700 / 0 |
+| body-lg | Golos Text | 16 / 24 / 400 / 0 |
+| body-md | Golos Text | 14 / 20 / 400 / 0 |
+| label-lg | Golos Text | 14 / 20 / 600 / 0.1 |
+| label-md | Golos Text | 12 / 16 / 600 / 0.2 |
+| label-sm | Golos Text | 11 / 16 / 600 / 0.4 |
+| exercise-instruction | Golos Text | 20 / 28 / 600 / 0 |
+| exercise-instruction-mobile | Golos Text | 16 / 24 / 600 / 0 |
+| exercise-question | Golos Text | 36 / 44 / 600 / 0 |
+| exercise-question-mobile | Golos Text | 24 / 32 / 600 / 0 |
+| counters (`font-mono`) | Source Code Pro | Existing label/result sizes / 500–600 |
 
-All five exercise types in both Practice and Quiz use the existing shared `ExerciseQuestion` widget and these tokens. Use compact mobile sizes below `lg` (1024px), including tablet, and desktop sizes from `lg`, matching the Studio layout breakpoint. Inline answer fields and error-correction words inherit the question typography. Preserve original content capitalization; do not apply uppercase transforms or a brush font to educational content. Instructions use brand-orange on charcoal and main questions use inverse-on-surface (warm white) in both modes, including selected inline answer text. Retain orange blank borders and existing semantic colors, backgrounds, textures and decoration.
+Font loading is centralized in the root layout through `next/font/google`, which
+downloads fonts during the existing build and serves them as local Next.js assets.
+Browsers do not request Google Fonts. Load only normal Golos Text 400/500/600/700,
+Permanent Marker 400 and Source Code Pro 500/600. Golos Text and Source Code Pro use
+Latin, Cyrillic and Cyrillic Extended subsets. Their official font cmap tables
+contain all of Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ Іі; coverage evidence is recorded in
+[the i18n guide](apps/web/docs/i18n.md#font-coverage-and-loading).
 
-This typography revision follows the explicit Nunito Sans requirement and the attached readability reference. It supersedes the brush typography in the original AYA-105/AYA-106 Stitch screens and the reference image's Inter recommendation. Brand headings outside the exercise retain their existing fonts.
+The loader variables are `--oi-logo`, `--oi-body` and `--oi-mono`. The existing
+Tailwind family tokens `--font-display`, `--font-headline`, `--font-title`,
+`--font-body`, `--font-label` and `--font-exercise` all resolve to Golos Text.
+`--font-logo` alone resolves to Permanent Marker; logo instances explicitly use
+weight 400 even when reusing a headline size. `--font-mono` resolves to Source
+Code Pro. Do not restore page-specific font families; icon font rules remain
+separate. Numeric results use 500/600 rather than inheriting a heading's 700.
 
-AYA-113 extends Nunito Sans locally to Dashboard educational content, lesson/course
-titles, inputs and the inline Learning Plan Editor (400/600/700, using existing
-body/title/label sizes). Permanent Marker remains for expressive brand and section
-headings; Source Code Pro remains for dates and tabular figures. Shared navigation
-and other pages retain their existing typography. Do not change global font tokens.
+All five exercise types in both Practice and Quiz use the existing shared
+`ExerciseQuestion` widget and these tokens. Use compact mobile sizes below `lg`
+(1024px), including tablet, and desktop sizes from `lg`, matching the Studio layout
+breakpoint. Inline answer fields and error-correction words inherit question
+typography; answer choices and reviewed questions use 600. Preserve original
+content capitalization; do not apply uppercase transforms to educational content.
+Instructions use brand-orange on charcoal and main questions use inverse-on-surface
+(warm white) in both modes, including selected inline answer text. Retain orange
+blank borders and existing semantic colors, backgrounds, textures and decoration.
+
+Headings wrap within available width, including long localized words. Keep the
+existing responsive sizes and natural heights; allow flex heading content to
+shrink with `min-width: 0` when it shares a row with a counter. Do not truncate,
+shorten or rewrite translated headings or WordPress content to fit. Dashboard and
+the retained plan editor use the same global typography as all other pages.
 
 ## Spacing, dimensions and shape
 

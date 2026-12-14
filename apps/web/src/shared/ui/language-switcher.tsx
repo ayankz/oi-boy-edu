@@ -32,7 +32,7 @@ export function LanguageSwitcher() {
         <option className="bg-surface-bright text-on-surface" value="ru" lang="ru">{t("Русский")}</option>
         <option className="bg-surface-bright text-on-surface" value="kk" lang="kk">{t("Қазақша")}</option>
       </select>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1 font-mono">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1 font-label font-medium">
         {locale.toUpperCase()}
         <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="m1 1 4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
       </span>

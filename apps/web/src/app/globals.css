@@ -65,27 +65,27 @@
 
   --text-display-lg: 48px;
   --text-display-lg--line-height: 54px;
-  --text-display-lg--font-weight: 400;
+  --text-display-lg--font-weight: 700;
   --text-display-lg--letter-spacing: -0.5px;
 
   --text-display-lg-mobile: 30px;
   --text-display-lg-mobile--line-height: 36px;
-  --text-display-lg-mobile--font-weight: 400;
+  --text-display-lg-mobile--font-weight: 700;
   --text-display-lg-mobile--letter-spacing: -0.25px;
 
   --text-headline-lg: 32px;
   --text-headline-lg--line-height: 38px;
-  --text-headline-lg--font-weight: 400;
+  --text-headline-lg--font-weight: 600;
   --text-headline-lg--letter-spacing: 0px;
 
   --text-headline-md: 24px;
   --text-headline-md--line-height: 30px;
-  --text-headline-md--font-weight: 400;
+  --text-headline-md--font-weight: 600;
   --text-headline-md--letter-spacing: 0px;
 
   --text-headline-sm: 20px;
   --text-headline-sm--line-height: 26px;
-  --text-headline-sm--font-weight: 400;
+  --text-headline-sm--font-weight: 600;
   --text-headline-sm--letter-spacing: 0px;
 
   --text-title-lg: 20px;
@@ -136,12 +136,12 @@
 
   --text-exercise-question: 36px;
   --text-exercise-question--line-height: 44px;
-  --text-exercise-question--font-weight: 700;
+  --text-exercise-question--font-weight: 600;
   --text-exercise-question--letter-spacing: 0px;
 
   --text-exercise-question-mobile: 24px;
   --text-exercise-question-mobile--line-height: 32px;
-  --text-exercise-question-mobile--font-weight: 700;
+  --text-exercise-question-mobile--font-weight: 600;
   --text-exercise-question-mobile--letter-spacing: 0px;
 
   /* Motion */
@@ -199,19 +199,25 @@
   --color-light-inverse-primary: var(--color-inverse-primary);
 
 
-  --font-display: var(--oi-display), var(--oi-exercise), sans-serif;
-  --font-headline: var(--oi-display), var(--oi-exercise), sans-serif;
-  --font-body: var(--oi-body), var(--oi-exercise), sans-serif;
-  --font-label: var(--oi-body), var(--oi-exercise), sans-serif;
-  --font-title: var(--oi-body), var(--oi-exercise), sans-serif;
+  --font-logo: var(--oi-logo), sans-serif;
+  --font-display: var(--oi-body), sans-serif;
+  --font-headline: var(--oi-body), sans-serif;
+  --font-body: var(--oi-body), sans-serif;
+  --font-label: var(--oi-body), sans-serif;
+  --font-title: var(--oi-body), sans-serif;
   --font-mono: var(--oi-mono), monospace;
-  --font-exercise: var(--oi-exercise), sans-serif;
+  --font-exercise: var(--oi-body), sans-serif;
 }
 
 body {
   background-color: var(--color-background);
   color: var(--color-on-background);
-  font-family: var(--oi-body), var(--oi-exercise), sans-serif;
+  font-family: var(--oi-body), sans-serif;
+}
+
+/* Localized headings grow vertically instead of overflowing narrow cards. */
+h1, h2, h3, h4, h5, h6, .font-headline {
+  overflow-wrap: anywhere;
 }
 
 :focus-visible {
