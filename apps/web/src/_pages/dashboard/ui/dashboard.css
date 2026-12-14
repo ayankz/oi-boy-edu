@@ -1,6 +1,6 @@
 .learning-dashboard { font-family: var(--oi-exercise), sans-serif; }
 .learning-dashboard :where(.font-body, .font-title, .font-label) { font-family: var(--oi-exercise), sans-serif; }
-.learning-dashboard .font-headline { font-family: var(--oi-display), sans-serif; }
+.learning-dashboard .font-headline { font-family: var(--oi-display), var(--oi-exercise), sans-serif; }
 .learning-dashboard .font-mono { font-family: var(--oi-mono), monospace; }
 .dashboard-layout { display: grid; gap: 16px; align-items: start; }
 .dashboard-main { min-width: 0; }

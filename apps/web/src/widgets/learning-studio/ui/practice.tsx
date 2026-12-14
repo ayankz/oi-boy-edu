@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations, type MessageKey } from "@/shared/i18n";
+
 import { useState, type ReactNode } from "react";
 import { scoreExercises } from "@/entities/learning-content";
 import { ExerciseQuestion } from "./exercise-question";
@@ -21,9 +23,10 @@ export function Practice({
   context: ReactNode;
   completeAction?: () => Promise<void>;
 }) {
+  const t = useTranslations();
   const [answers, setAnswers] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<MessageKey | "">("");
   const exercise = exercises[answers.length];
   async function complete() {
     if (!completeAction || saving) return;
@@ -54,17 +57,16 @@ export function Practice({
       ) : (
         <div className={paper}>
           <h1 className="font-headline text-headline-md">
-            {exercises.length ? "Practice complete" : "Practice"}
+            {exercises.length ? t("Practice complete") : t("Practice")}
           </h1>
           <p role="status">
             {exercises.length
-              ? `Score: ${scoreExercises(exercises, answers)} / ${exercises.length}`
-              : "No practice questions are available for this lesson."}
+              ? t("Score: {score} / {total}", { score: scoreExercises(exercises, answers), total: exercises.length })
+              : t("No practice questions are available for this lesson.")}
           </p>
           {!!exercises.length && (
             <button className={primary} onClick={() => setAnswers([])}>
-              Restart practice
-            </button>
+              {t("Restart practice")}</button>
           )}
         </div>
       )}
@@ -74,10 +76,10 @@ export function Practice({
           disabled={saving}
           onClick={complete}
         >
-          {saving ? "Saving…" : "Mark lesson complete"}
+          {saving ? t("Saving…") : t("Mark lesson complete")}
         </button>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t(error)}</p>}
     </StudioLayout>
   );
 }

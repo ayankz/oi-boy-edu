@@ -1,30 +1,11 @@
 "use client";
 
+import { useTranslations } from "@/shared/i18n";
+
 import { useRef, useState, type ReactNode } from "react";
 import { expectedAnswers, isCorrect } from "@/entities/learning-content";
 import type { Exercise } from "@/entities/learning-content";
 import { StudioSidebar, StudioWorkspace, paper, primary } from "./studio-layout";
-
-const labels = {
-  single_choice: "Single Choice",
-  fill_in_the_blank: "Fill in the Blank",
-  word_ordering: "Word Ordering",
-  error_correction: "Error Correction",
-  sentence_transformation: "Sentence Transformation",
-};
-
-const fallbackHints: Record<Exercise["type"], string> = {
-  single_choice:
-    "Try each choice in the question. Which one fits both the grammar and the meaning?",
-  fill_in_the_blank:
-    "Read the words around the blank. What kind of word is missing?",
-  word_ordering:
-    "Find words that belong together. Use capital letters and punctuation as clues.",
-  error_correction:
-    "Read the sentence aloud. Check for missing words, word order, and whether the verb matches the subject.",
-  sentence_transformation:
-    "Find the change the instruction asks for. Which parts of the original sentence can you keep?",
-};
 
 export function ExerciseQuestion({
   exercise,
@@ -46,6 +27,28 @@ export function ExerciseQuestion({
     footer: ReactNode;
   };
 }) {
+  const t = useTranslations();
+  const labels = {
+    single_choice: t("Single Choice"),
+    fill_in_the_blank: t("Fill in the Blank"),
+    word_ordering: t("Word Ordering"),
+    error_correction: t("Error Correction"),
+    sentence_transformation: t("Sentence Transformation"),
+  };
+
+  const fallbackHints: Record<Exercise["type"], string> = {
+    single_choice:
+      t("Try each choice in the question. Which one fits both the grammar and the meaning?"),
+    fill_in_the_blank:
+      t("Read the words around the blank. What kind of word is missing?"),
+    word_ordering:
+      t("Find words that belong together. Use capital letters and punctuation as clues."),
+    error_correction:
+      t("Read the sentence aloud. Check for missing words, word order, and whether the verb matches the subject."),
+    sentence_transformation:
+      t("Find the change the instruction asks for. Which parts of the original sentence can you keep?"),
+  };
+
   const [practiceAnswer, setPracticeAnswer] = useState("");
   const answer = quiz?.answer ?? practiceAnswer;
   const setAnswer = quiz?.setAnswer ?? setPracticeAnswer;
@@ -73,7 +76,7 @@ export function ExerciseQuestion({
   const input = (
     <input
       ref={correctionInput}
-      aria-label="Your answer"
+      aria-label={t("Your answer")}
       value={answer}
       disabled={disabled}
       onChange={(e) => setAnswer(e.target.value)}
@@ -114,7 +117,7 @@ export function ExerciseQuestion({
                 : "ml-auto text-brand-orange lg:rounded lg:border lg:px-3 lg:py-1"
             }
           >
-            {quiz ? "No Hints • Results at End" : "Practice • Explanations ON"}
+            {quiz ? t("No Hints • Results at End") : t("Practice • Explanations ON")}
           </span>
         </div>
         <h1
@@ -172,7 +175,7 @@ export function ExerciseQuestion({
         </div>
         {exercise.type === "word_ordering" && (
           <div
-            aria-label="Answer tray"
+            aria-label={t("Answer tray")}
             className="relative mt-4 flex min-h-16 flex-wrap items-center gap-2 rounded border border-dashed border-outline p-3"
           >
             {order.map((i) => (
@@ -198,7 +201,7 @@ export function ExerciseQuestion({
           }
           disabled={disabled}
         >
-          <legend className="sr-only">Answer choices</legend>
+          <legend className="sr-only">{t("Answer choices")}</legend>
           {exercise.options.map((option, i) => {
             const active = answer === option;
             return (
@@ -256,8 +259,8 @@ export function ExerciseQuestion({
         </fieldset>
       ) : exercise.type === "word_ordering" ? (
         <fieldset disabled={disabled} className={paper}>
-          <legend className="sr-only">Word bank</legend>
-          <h2 className="mb-2 text-exercise-instruction-mobile lg:text-exercise-instruction">Word Bank</h2>
+          <legend className="sr-only">{t("Word bank")}</legend>
+          <h2 className="mb-2 text-exercise-instruction-mobile lg:text-exercise-instruction">{t("Word Bank")}</h2>
           {exercise.words.map((word, i) => (
             <button
               type="button"
@@ -274,10 +277,10 @@ export function ExerciseQuestion({
         !inline && (
           <label className={paper + " text-exercise-instruction-mobile lg:text-exercise-instruction"}>
             {exercise.type === "error_correction"
-              ? "Corrected sentence"
+              ? t("Corrected sentence")
               : exercise.type === "sentence_transformation"
-                ? "Your transformation"
-                : "Your answer"}
+                ? t("Your transformation")
+                : t("Your answer")}
             {input}
           </label>
         )
@@ -294,16 +297,15 @@ export function ExerciseQuestion({
               (correct ? "text-primary" : "text-error")
             }
           >
-            {correct ? "Correct!" : "Not quite! Here is why:"}
+            {correct ? t("Correct!") : t("Not quite! Here is why:")}
           </h2>
           <p role="status" className="my-3">
             {exercise.explanation}
           </p>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-outline-variant bg-surface-container-low p-3">
-            Correct pattern: {expectedAnswers(exercise).join(" / ")}
+            {t("Correct pattern: {answers}", { answers: expectedAnswers(exercise).join(" / ") })}
             <button type="button" className={primary} onClick={reset}>
-              Try Again
-            </button>
+              {t("Try Again")}</button>
           </div>
         </section>
       )}
@@ -323,12 +325,11 @@ export function ExerciseQuestion({
     >
       <StudioWorkspace
         sidebar={!quiz && (
-          <StudioSidebar label="Practice controls">
-            <h2 className="text-title-lg">Practice</h2>
+          <StudioSidebar label={t("Practice controls")}>
+            <h2 className="text-title-lg">{t("Practice")}</h2>
             <details className="rounded border border-outline-variant bg-surface-container-low p-3">
               <summary className="min-h-11 cursor-pointer content-center font-semibold">
-                Hint
-              </summary>
+                {t("Hint")}</summary>
               <p className="mt-2 wrap-anywhere text-body-lg">
                 {exercise.hint?.trim() || fallbackHints[exercise.type]}
               </p>
@@ -340,9 +341,9 @@ export function ExerciseQuestion({
             >
               {checked
                 ? last
-                  ? "Finish practice"
-                  : "Next question"
-                : "Check answer"}
+                  ? t("Finish practice")
+                  : t("Next question")
+                : t("Check answer")}
             </button>
           </StudioSidebar>
         )}

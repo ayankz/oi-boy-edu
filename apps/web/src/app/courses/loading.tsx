@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "@/shared/i18n";
 export default function Loading() {
-  return <p role="status">Loading course content…</p>;
+  const t = useTranslations();
+  return <p role="status">{t("Loading course content…")}</p>;
 }

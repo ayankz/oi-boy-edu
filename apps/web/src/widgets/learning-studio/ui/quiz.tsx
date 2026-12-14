@@ -1,5 +1,7 @@
 "use client";
 
+import { formatPercent, useLocale, useTranslations, type MessageKey } from "@/shared/i18n";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
@@ -28,11 +30,13 @@ export function Quiz({
   context: ReactNode;
   submitAction: (answers: string[]) => Promise<number>;
 }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const [index, setIndex] = useState(0);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [score, setScore] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<MessageKey | "">("");
   const submitting = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const exercise = exercises[index];
@@ -87,21 +91,20 @@ export function Quiz({
       total={exercises.length}
       overview={
         finished || !exercises.length ? null : (
-          <StudioSidebar label="Quiz Overview" desktopOnly>
+          <StudioSidebar label={t("Quiz Overview")} desktopOnly>
             <h2 className="font-headline text-headline-md">
-              {exercises.length}-Question Quiz
+              {t("Quiz · {count} questions", { count: exercises.length })}
             </h2>
             <p className="text-body-md text-on-surface-variant">
-              No hints. Review your answers and score after submission.
-            </p>
-            <nav aria-label="Quiz questions" className="grid grid-cols-5 gap-2">
+              {t("No hints. Review your answers and score after submission.")}</p>
+            <nav aria-label={t("Quiz questions")} className="grid grid-cols-5 gap-2">
               {exercises.map((item, i) => (
                 <button
                   key={item.id}
                   type="button"
                   disabled={saving}
                   aria-current={index === i ? "step" : undefined}
-                  aria-label={`Question ${i + 1}${drafts[i]?.answer.trim() ? ", answered" : ", unanswered"}`}
+                  aria-label={t(drafts[i]?.answer.trim() ? "Question {number}, answered" : "Question {number}, unanswered", { number: i + 1 })}
                   onClick={() => navigate(i)}
                   className={`min-h-11 rounded border font-mono text-label-md ${index === i ? "border-primary-container bg-primary-container text-on-primary-container" : drafts[i]?.answer.trim() ? "border-primary-container bg-surface-container text-primary" : "border-outline-variant bg-surface-container-low"}`}
                 >
@@ -110,8 +113,7 @@ export function Quiz({
               ))}
             </nav>
             <p className="rounded border border-outline-variant bg-surface-container-low p-3 text-body-md">
-              Pass Target: 80% ({Math.ceil(exercises.length * 0.8)} /{" "}
-              {exercises.length})
+              {t("Pass target: {target} ({required} / {total})", { target: formatPercent(locale, 0.8), required: Math.ceil(exercises.length * 0.8), total: exercises.length })}
             </p>
           </StudioSidebar>
         )
@@ -119,53 +121,50 @@ export function Quiz({
     >
       {!exercises.length ? (
         <div className={paper}>
-          <h1 className="font-headline text-headline-md">Quiz</h1>
-          <p>No quiz questions are available for this lesson.</p>
+          <h1 className="font-headline text-headline-md">{t("Quiz")}</h1>
+          <p>{t("No quiz questions are available for this lesson.")}</p>
         </div>
       ) : finished ? (
         <>
           <article className="charcoal-speckle grid items-center gap-6 rounded-lg border border-charcoal-soft bg-inverse-surface p-4 text-inverse-on-surface lg:grid-cols-[2fr_1fr] lg:p-8">
             <div>
               <p className="mb-3 text-label-md text-brand-orange">
-                Quiz Completed • {context}
+                {t("Quiz Completed •")} {context}
               </p>
               <h1
                 ref={heading}
                 tabIndex={-1}
                 className="font-headline text-display-lg-mobile lg:text-display-lg"
               >
-                {Number(score.toFixed(2))}%
+                {formatPercent(locale, score / 100)}
               </h1>
               <p role="status" className="my-4">
-                Quiz submitted. Attempt score: {Number(score.toFixed(2))}%.{" "}
+                {t("Quiz submitted. Attempt score: {score}.", { score: formatPercent(locale, score / 100) })}{" "}
                 {score >= 80
-                  ? "You passed!"
-                  : "Pass target: 80%. Try again when you’re ready."}
+                  ? t("You passed!")
+                  : t("Pass target: {target}. Try again when you’re ready.", { target: formatPercent(locale, 0.8) })}
               </p>
               <div className="flex flex-wrap gap-3">
                 <button type="button" className={primary} onClick={restart}>
-                  Restart quiz
-                </button>
+                  {t("Restart quiz")}</button>
                 <Link
                   className="inline-flex min-h-11 items-center rounded border border-outline px-4 py-2 text-label-lg"
                   href={studio.lessonHref}
                 >
-                  Back to Lesson
-                </Link>
+                  {t("Back to Lesson")}</Link>
               </div>
             </div>
             <Image
               src="/studio-trophy.jpg"
-              alt="Spray can trophy"
+              alt={t("Spray can trophy")}
               width={1024}
               height={1024}
               className="h-48 w-full rounded-lg object-cover"
             />
           </article>
-          <section className={paper} aria-label="Answer review">
+          <section className={paper} aria-label={t("Answer review")}>
             <h2 className="mb-4 font-headline text-headline-md">
-              Answer Review
-            </h2>
+              {t("Answer Review")}</h2>
             <ol className="space-y-4">
               {exercises.map((item, i) => (
                 <li
@@ -173,7 +172,7 @@ export function Quiz({
                   className="rounded border border-outline-variant bg-surface-container-low p-4"
                 >
                   <p className="mb-2 font-mono text-label-md">
-                    Question {i + 1} / {exercises.length}
+                    {t("Question {number} / {total}", { number: i + 1, total: exercises.length })}
                   </p>
                   <p className="text-title-md">{item.question}</p>
                   <p
@@ -183,13 +182,9 @@ export function Quiz({
                         : "text-error"
                     }
                   >
-                    Your answer: {drafts[i].answer} (
-                    {isCorrect(item, drafts[i].answer)
-                      ? "correct"
-                      : "incorrect"}
-                    )
+                    {t("Your answer: {answer} ({result})", { answer: drafts[i].answer, result: t(isCorrect(item, drafts[i].answer) ? "correct" : "incorrect") })}
                   </p>
-                  <p>Accepted answers: {expectedAnswers(item).join(" / ")}</p>
+                  <p>{t("Accepted answers: {answers}", { answers: expectedAnswers(item).join(" / ") })}</p>
                   <p>{item.explanation}</p>
                 </li>
               ))}
@@ -220,16 +215,14 @@ export function Quiz({
                     disabled={saving || index === 0}
                     onClick={() => navigate(index - 1)}
                   >
-                    Previous
-                  </button>
+                    {t("Previous")}</button>
                   {index < exercises.length - 1 && (
                     <button
                       type="submit"
                       className={primary}
                       disabled={saving || !draft.answer.trim()}
                     >
-                      Next question
-                    </button>
+                      {t("Next question")}</button>
                   )}
                   <button
                     type="button"
@@ -241,18 +234,18 @@ export function Quiz({
                     disabled={saving || !allAnswered}
                     onClick={() => void submit()}
                   >
-                    {saving ? "Saving…" : "Submit quiz"}
+                    {saving ? t("Saving…") : t("Submit quiz")}
                   </button>
                 </div>
               ),
             }}
           />
           <p className="rounded-lg border border-outline-variant bg-surface-container-low p-3 text-center text-body-md lg:hidden">
-            {exercises.length} questions • No hints • Results after submission
+            {t("{count} questions • No hints • Results after submission", { count: exercises.length })}
           </p>
           {error && (
             <p role="alert" className={paper + " border-error text-error"}>
-              {error}
+              {t(error)}
             </p>
           )}
           <button
@@ -261,8 +254,7 @@ export function Quiz({
             onClick={restart}
             className="min-h-11 justify-self-start text-label-lg underline"
           >
-            Restart quiz
-          </button>
+            {t("Restart quiz")}</button>
         </>
       )}
     </StudioLayout>

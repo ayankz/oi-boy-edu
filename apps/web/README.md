@@ -64,3 +64,6 @@ The application is containerised with Docker and deployed to Google Cloud Run th
 The deployment pipeline includes automated quality checks, keyless authentication, revision health checks and automatic rollback.
 
 See the [Project README](../../README.md) for the system architecture and technology stack.
+
+Interface localization (`en`, `ru`, `kk`), dictionary authoring, CLDR plural forms,
+locale persistence and audit boundaries are documented in [docs/i18n.md](docs/i18n.md).

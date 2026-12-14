@@ -16,6 +16,11 @@ export type WeekDay = ReturnType<typeof weekDates>[number] & {
   today: boolean;
   kind: "completed" | "assigned" | "planned" | "rest" | "empty" | "unknown";
   detail: string;
+  // Structured presentation data lets the UI localize whole messages without
+  // parsing the English compatibility summary. These are never persisted.
+  assignedCount?: number;
+  completedCount?: number;
+  plannedCount?: number;
 };
 type ProgressRow = Completion & { completedAt: { toMillis(): number } | null };
 
@@ -34,18 +39,18 @@ export function learningWeek(plan: LearningPlan, days: (DailyPlan | null)[], pro
         const rest = saved.planRevision === plan.revision && !plan.courses.some(course => course.weekdays.includes(day.weekday));
         return { ...base, kind: rest ? "rest" : "empty", detail: rest ? "Rest day" : "No assignments" };
       }
-      if (!progress) return { ...base, kind: "assigned", detail: `${assignments.length} assigned; completion unavailable` };
+      if (!progress) return { ...base, kind: "assigned", assignedCount: assignments.length, detail: `${assignments.length} assigned; completion unavailable` };
       const done = assignments.filter(lesson => {
         const row = completed.get(`${lesson.courseId}/${lesson.moduleId}/${lesson.lessonId}`);
         // Completing an overdue lesson later must not paint an earlier day as completed.
         return row?.completedAt && localDay(new Date(row.completedAt.toMillis()), saved.timeZone).date <= saved.date;
       }).length;
-      return { ...base, kind: done === assignments.length ? "completed" : "assigned", detail: `${done}/${assignments.length} completed` };
+      return { ...base, kind: done === assignments.length ? "completed" : "assigned", assignedCount: assignments.length, completedCount: done, detail: `${done}/${assignments.length} completed` };
     }
     if (day.date < today || (base.today && !historyAvailable)) return { ...base, kind: "unknown", detail: "No saved record" };
     const capacity = plan.courses.filter(course => course.weekdays.includes(day.weekday))
       .reduce((sum, course) => sum + course.lessonsPerDay, 0);
-    return capacity ? { ...base, kind: "planned", detail: `Planned · up to ${capacity} ${capacity === 1 ? "lesson" : "lessons"}` }
+    return capacity ? { ...base, kind: "planned", plannedCount: capacity, detail: `Planned · up to ${capacity} ${capacity === 1 ? "lesson" : "lessons"}` }
       : { ...base, kind: "rest", detail: "Rest day" };
   });
 }

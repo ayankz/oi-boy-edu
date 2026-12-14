@@ -30,6 +30,7 @@ vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("@/widgets/learning-studio/ui/practice", { spy: true });
 vi.mock("@/widgets/learning-studio/ui/quiz", { spy: true });
 vi.mock("@/_pages/lesson/ui/lesson-workspace", { spy: true });
+vi.mock("next/headers", () => ({ cookies: async () => new Map() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/learning/lesson-progress", () => ({
   startLesson: vi.fn(), getLessonProgress: vi.fn(), getUserProgress: vi.fn(),

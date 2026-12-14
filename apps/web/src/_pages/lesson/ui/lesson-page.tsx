@@ -1,3 +1,5 @@
+import { formatPercent } from "@/shared/i18n";
+import { getLocale, getTranslations } from "@/shared/i18n/index.server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { refresh } from "next/cache";
@@ -14,10 +16,12 @@ import { LessonWorkspace } from "./lesson-workspace";
 
 export default async function LessonPage({ params, searchParams }: PageProps<"/courses/[courseSlug]/[moduleSlug]/[lessonSlug]">) {
   await requirePageSession();
+  const t = await getTranslations();
+  const locale = await getLocale();
   const { courseSlug, moduleSlug, lessonSlug } = await params;
   const selection = await getCourseLesson(courseSlug, moduleSlug, lessonSlug);
   if (!selection) notFound();
-  if (!selection.lesson) return <p role="status">Lesson temporarily unavailable</p>;
+  if (!selection.lesson) return <p role="status">{t("Lesson temporarily unavailable")}</p>;
 
   const { course, module, lesson } = selection;
   const [modules, lessons] = await Promise.all([getModulesByCourseId(course.id), getLessons()]);
@@ -37,8 +41,8 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/c
 
   return (
     <>
-      <nav aria-label="Breadcrumb">
-        <Link className="underline" href="/courses">Courses</Link>
+      <nav aria-label={t("Breadcrumb")}>
+        <Link className="underline" href="/courses">{t("Courses")}</Link>
         {" / "}
         <Link className="underline" href={coursePath}><WordPressTitle html={course.title} /></Link>
         {" / "}
@@ -49,13 +53,13 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/c
           <p className="text-label-md text-brand-orange"><WordPressTitle html={module.title} /></p>
           <p className="font-headline text-headline-md md:text-headline-lg"><WordPressTitle html={course.title} /></p>
         </div>
-        <p role="status">{progress === undefined ? "Progress unavailable. Refresh to retry." : lessonStatus(progress)}</p>
-        {progress?.quizScore != null && <p>Saved quiz score: {Number(progress.quizScore.toFixed(2))}%</p>}
+        <p role="status">{progress === undefined ? t("Progress unavailable. Refresh to retry.") : t(lessonStatus(progress))}</p>
+        {progress?.quizScore != null && <p>{t("Saved quiz score: {score}", { score: formatPercent(locale, progress.quizScore / 100) })}</p>}
         {progress === null && <LessonOpened startAction={startAction} />}
         <div className="grid items-start gap-4 lg:grid-cols-3 lg:gap-6">
           <div className="min-w-0 lg:col-span-2"><LessonWorkspace key={lesson.id} title={<WordPressTitle html={lesson.title} />} videoId={lesson.youtubeVideoId} practiceHref={`/studio/${[courseSlug,moduleSlug,lessonSlug].map(encodeURIComponent).join("/")}/practice`} quizHref={`${studioPath}/quiz`} /></div>
-          <aside aria-label="Course modules and lessons" className="space-y-3 rounded-lg border border-outline-variant bg-surface-bright p-4 md:p-6">
-            <h2 className="font-headline text-headline-md">Modules &amp; Lessons</h2>
+          <aside aria-label={t("Course modules and lessons")} className="space-y-3 rounded-lg border border-outline-variant bg-surface-bright p-4 md:p-6">
+            <h2 className="font-headline text-headline-md">{t("Modules & Lessons")}</h2>
             {outline.map(group => <details key={group.module.id} open={group.module.id === module.id || undefined} className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low">
               <summary className="cursor-pointer px-3 py-3 text-label-lg"><WordPressTitle html={group.module.title} /> <span className="text-label-md">({group.lessons.length})</span></summary>
               <ul className="space-y-1 border-t border-outline-variant p-2">{group.lessons.map(item => <li key={item.id}><Link href={`${coursePath}/${encodeURIComponent(group.module.slug)}/${encodeURIComponent(item.slug)}`} aria-current={item.id === lesson.id ? "page" : undefined} className={`block min-h-11 rounded px-3 py-2 text-body-md ${item.id === lesson.id ? "bg-primary-container text-on-primary-container" : "hover:bg-surface-container"}`}><WordPressTitle html={item.title} /></Link></li>)}</ul>

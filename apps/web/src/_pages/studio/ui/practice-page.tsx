@@ -1,3 +1,4 @@
+import { getTranslations } from "@/shared/i18n/index.server";
 import { notFound } from "next/navigation";
 import { refresh } from "next/cache";
 import { requirePageSession } from "@/server/auth/session";
@@ -15,10 +16,11 @@ export default async function PracticePage({
   params,
 }: PageProps<"/studio/[courseSlug]/[moduleSlug]/[lessonSlug]/practice">) {
   const session = await requirePageSession();
+  const t = await getTranslations();
   const { courseSlug, moduleSlug, lessonSlug } = await params;
   const selection = await getCourseLesson(courseSlug, moduleSlug, lessonSlug);
   if (!selection) notFound();
-  if (!selection.lesson) return <p role="status">Lesson temporarily unavailable</p>;
+  if (!selection.lesson) return <p role="status">{t("Lesson temporarily unavailable")}</p>;
   const { lesson, course, module } = selection;
   const progress = await getLessonProgress(lesson.id).catch(() => undefined);
   const path = [courseSlug, moduleSlug, lessonSlug]
@@ -50,7 +52,7 @@ export default async function PracticePage({
             <WordPressTitle html={lesson.title} />
           </>
         }
-        user={session.name || session.email || "Account"}
+        user={session.name || session.email || t("Account")}
         completeAction={
           !lesson.quiz.length && progress?.status !== "completed"
             ? completeAction

@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/shared/i18n";
 import { browserPopupRedirectResolver, GoogleAuthProvider, initializeAuth, inMemoryPersistence, signOut, signInWithEmailAndPassword, signInWithPopup, type Auth, type User } from "firebase/auth";
 import { getFirebaseClientApp } from "./firebase-client";
 
@@ -36,7 +37,7 @@ async function createSession(auth: Auth, user: User) {
   return { name: user.displayName, email: user.email, uid: user.uid };
 }
 
-export function signInErrorMessage(error: unknown) {
+export function signInErrorMessage(error: unknown): MessageKey {
   if (error && typeof error === "object" && "code" in error) {
     switch (error.code) {
       case "auth/popup-closed-by-user":

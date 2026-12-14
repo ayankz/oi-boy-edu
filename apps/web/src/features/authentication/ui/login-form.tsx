@@ -1,13 +1,16 @@
 "use client";
 
+import { useTranslations, type MessageKey } from "@/shared/i18n";
+
 import { OiButton } from "@/shared/ui";
 import { useState, type FormEvent } from "react";
 import { signInErrorMessage, signInWithEmail, signInWithGoogle } from "../api/sign-in";
 
 export default function LoginForm() {
+  const t = useTranslations();
   const [loading, setLoading] = useState<"email" | "google" | null>(null);
   const [visible, setVisible] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<MessageKey | "">("");
 
   async function handleSignIn(method: "email" | "google", authenticate: () => Promise<unknown>) {
     setLoading(method);
@@ -37,37 +40,41 @@ export default function LoginForm() {
           <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
           <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
         </svg>
-        {loading === "google" ? "Signing in…" : "Continue with Google"}
+        {loading === "google" ? t("Signing in…") : t("Continue with Google")}
       </OiButton>
       <div className="flex items-center gap-3 text-label-md text-on-surface-variant">
         <span className="h-px flex-1 bg-outline-variant" />
-        <span className="md:hidden">or with email</span><span className="hidden md:inline">or sign in with email</span>
+        <span className="md:hidden">{t("or with email")}</span><span className="hidden md:inline">{t("or sign in with email")}</span>
         <span className="h-px flex-1 bg-outline-variant" />
       </div>
       <form method="post" onSubmit={submitEmail} className="flex flex-col gap-3.5 md:gap-gutter-md">
         <div className="flex flex-col gap-1 md:gap-1.5">
-          <label htmlFor="login-email" className="font-label text-label-md md:text-label-lg">Email address</label>
-          <input id="login-email" className={inputStyle + " px-3.5"} name="email" type="email" autoComplete="username" placeholder="alex.carter@oiboy.academy" required />
+          <label htmlFor="login-email" className="font-label text-label-md md:text-label-lg">{t("Email address")}</label>
+          <input id="login-email" className={inputStyle + " px-3.5"} name="email" type="email" autoComplete="username" placeholder={t("example@email.com")} required
+            onInvalid={event => event.currentTarget.setCustomValidity(t(event.currentTarget.validity.valueMissing ? "Enter your email address." : "Enter a valid email address."))}
+            onInput={event => event.currentTarget.setCustomValidity("")} />
         </div>
         <div className="flex flex-col gap-1 md:gap-1.5">
           <div className="flex items-center justify-between">
-            <label htmlFor="login-password" className="font-label text-label-md md:text-label-lg">Password</label>
-            <span role="link" aria-disabled="true" className="font-label text-label-md text-primary">Forgot password?</span>
+            <label htmlFor="login-password" className="font-label text-label-md md:text-label-lg">{t("Password")}</label>
+            <span role="link" aria-disabled="true" className="font-label text-label-md text-primary">{t("Forgot password?")}</span>
           </div>
           <div className="relative flex items-center">
-            <input id="login-password" className={inputStyle + " pl-3.5 pr-12 md:pr-11"} name="password" type={visible ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" required />
-            <button type="button" aria-label="Toggle password visibility" aria-pressed={visible} onClick={() => setVisible(!visible)} className="absolute right-1.5 flex size-10 items-center justify-center rounded-default text-on-surface-variant md:right-2.5 md:size-8">
+            <input id="login-password" className={inputStyle + " pl-3.5 pr-12 md:pr-11"} name="password" type={visible ? "text" : "password"} autoComplete="current-password" placeholder={t("Enter your password")} required
+              onInvalid={event => event.currentTarget.setCustomValidity(t("Enter your password"))}
+              onInput={event => event.currentTarget.setCustomValidity("")} />
+            <button type="button" aria-label={t("Toggle password visibility")} aria-pressed={visible} onClick={() => setVisible(!visible)} className="absolute right-1.5 flex size-10 items-center justify-center rounded-default text-on-surface-variant md:right-2.5 md:size-8">
               <span aria-hidden="true" className="login-symbol">{visible ? "visibility_off" : "visibility"}</span>
             </button>
           </div>
         </div>
         <OiButton type="submit" className="mt-1 w-full py-3! md:mt-0 lg:mt-2" disabled={loading !== null}>
-          {loading === "email" ? "Signing in…" : "Sign In to Studio"}
+          {loading === "email" ? t("Signing in…") : t("Sign In to Studio")}
           <span aria-hidden="true" className="login-symbol">arrow_forward</span>
         </OiButton>
       </form>
       <p role="status" className={message ? "text-body-md text-error" : "sr-only"}>
-        {loading ? "Signing in…" : message}
+        {loading ? t("Signing in…") : message ? t(message) : ""}
       </p>
     </>
   );

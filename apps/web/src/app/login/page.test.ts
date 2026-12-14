@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import LoginPage from "@/app/login/page";
 
+vi.mock("next/headers", () => ({ cookies: async () => new Map() }));
 vi.mock("server-only", () => ({}));
 
 const session = vi.hoisted(() => vi.fn());

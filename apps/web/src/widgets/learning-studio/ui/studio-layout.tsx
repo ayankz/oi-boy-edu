@@ -1,4 +1,8 @@
+"use client";
+
+import { useTranslations } from "@/shared/i18n";
 import Link from "next/link";
+import { LanguageSwitcher } from "@/shared/ui";
 import type { ReactNode } from "react";
 import "./quiz-symbols.css";
 
@@ -73,12 +77,13 @@ export function StudioLayout({
   quiz?: boolean;
   fullWidth?: boolean;
 }) {
+  const t = useTranslations();
   return (
     <div className="paper-speckle min-h-screen bg-background">
       <header className="charcoal-speckle sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-inverse-surface px-4 py-3 text-inverse-on-surface lg:static lg:flex-nowrap lg:gap-6 lg:px-8 lg:py-4">
         <div className="flex items-center gap-4">
           <Link
-            aria-label="Back to Lesson"
+            aria-label={t("Back to Lesson")}
             className={
               quiz
                 ? "flex size-11 shrink-0 items-center justify-center rounded-full border border-outline bg-charcoal-soft hover:border-brand-orange"
@@ -92,7 +97,7 @@ export function StudioLayout({
               </span>
             ) : (
               <>
-                ← <span className="hidden lg:inline">Back to Lesson</span>
+                ← <span className="hidden lg:inline">{t("Back to Lesson")}</span>
               </>
             )}
           </Link>
@@ -127,7 +132,7 @@ export function StudioLayout({
           </span>
           <div
             role="progressbar"
-            aria-label={quiz ? "Quiz progress" : "Practice progress"}
+            aria-label={quiz ? t("Quiz progress") : t("Practice progress")}
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={current}
@@ -141,14 +146,17 @@ export function StudioLayout({
             ))}
           </div>
         </div>
-        {!quiz && (
-          <span
-            title={user}
-            className="hidden size-9 items-center justify-center rounded-full border border-brand-orange lg:flex"
-          >
-            {user.slice(0, 1).toUpperCase()}
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          <LanguageSwitcher />
+          {!quiz && (
+            <span
+              title={user}
+              className="hidden size-9 items-center justify-center rounded-full border border-brand-orange lg:flex"
+            >
+              {user.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+        </div>
       </header>
       <main
         className={

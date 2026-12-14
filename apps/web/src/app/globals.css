@@ -199,11 +199,11 @@
   --color-light-inverse-primary: var(--color-inverse-primary);
 
 
-  --font-display: var(--oi-display), sans-serif;
-  --font-headline: var(--oi-display), sans-serif;
-  --font-body: var(--oi-body), sans-serif;
-  --font-label: var(--oi-body), sans-serif;
-  --font-title: var(--oi-body), sans-serif;
+  --font-display: var(--oi-display), var(--oi-exercise), sans-serif;
+  --font-headline: var(--oi-display), var(--oi-exercise), sans-serif;
+  --font-body: var(--oi-body), var(--oi-exercise), sans-serif;
+  --font-label: var(--oi-body), var(--oi-exercise), sans-serif;
+  --font-title: var(--oi-body), var(--oi-exercise), sans-serif;
   --font-mono: var(--oi-mono), monospace;
   --font-exercise: var(--oi-exercise), sans-serif;
 }
@@ -211,7 +211,7 @@
 body {
   background-color: var(--color-background);
   color: var(--color-on-background);
-  font-family: var(--oi-body), sans-serif;
+  font-family: var(--oi-body), var(--oi-exercise), sans-serif;
 }
 
 :focus-visible {
@@ -256,7 +256,7 @@ body {
 }
 
 @media (width < 64rem) {
-  .oi-header summary:focus-visible, .oi-header nav :focus-visible, .oi-header > div > a:focus-visible {
+  .oi-header summary:focus-visible, .oi-header select:focus-visible, .oi-header nav :focus-visible, .oi-header > div > a:focus-visible {
     outline-color: var(--color-brand-orange);
   }
 }

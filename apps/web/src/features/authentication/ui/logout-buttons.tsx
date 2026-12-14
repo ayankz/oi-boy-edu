@@ -1,11 +1,14 @@
 "use client";
 
+import { useTranslations, type MessageKey } from "@/shared/i18n";
+
 import { OiButton } from "@/shared/ui";
 import { useEffect, useState } from "react";
 
 export default function LogoutButtons() {
+  const t = useTranslations();
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<MessageKey | "">("");
 
   useEffect(() => {
     function onStorage(event: StorageEvent) {
@@ -49,10 +52,10 @@ export default function LogoutButtons() {
   return (
     <div className="text-center">
       <div className="flex flex-col gap-2">
-        <OiButton variant="secondary" disabled={pending} onClick={() => logout("logout")}>Logout</OiButton>
-        <OiButton variant="secondary" disabled={pending} onClick={() => logout("logout-all")}>Logout All Devices</OiButton>
+        <OiButton variant="secondary" disabled={pending} onClick={() => logout("logout")}>{t("Logout")}</OiButton>
+        <OiButton variant="secondary" disabled={pending} onClick={() => logout("logout-all")}>{t("Logout All Devices")}</OiButton>
       </div>
-      <p role="status">{pending ? "Logging out…" : message}</p>
+      <p role="status">{pending ? t("Logging out…") : message ? t(message) : ""}</p>
     </div>
   );
 }
