@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ReactNode } from "react";
 import "./search-input.css";
 
 export function Icon({ name }: { name: "home" | "menu_book" | "menu" | "expand_more" | "search" }) {
@@ -14,7 +14,7 @@ const buttonStyles = {
 };
 
 export function OiButton({ variant = "primary", children, className = "", type = "button", ...props }:
-  ComponentPropsWithoutRef<"button"> & { variant?: keyof typeof buttonStyles }) {
+  ComponentPropsWithRef<"button"> & { variant?: keyof typeof buttonStyles }) {
   const shape = variant === "icon" ? "" : variant === "google" ? "rounded-md px-4 py-2.5" : "rounded-default px-5 py-2.5";
   return (
     <button type={type} {...props} className={`oi-button inline-flex min-h-11 items-center justify-center gap-2 font-label text-label-lg enabled:active:scale-95 disabled:cursor-not-allowed disabled:bg-surface-container-highest disabled:text-outline disabled:opacity-70 ${buttonStyles[variant]} ${shape} ${className}`}>

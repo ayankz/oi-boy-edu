@@ -1,9 +1,9 @@
 import "server-only";
 import sanitizeHtml from "sanitize-html";
+import { wordpressTitleText } from "@/shared/lib/index.server";
 
 export function WordPressTitle({ html }: { html: string }) {
-  const title = sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} });
-  return <span dangerouslySetInnerHTML={{ __html: title }} />;
+  return <span>{wordpressTitleText(html)}</span>;
 }
 
 export function WordPressContent({ html }: { html: string }) {

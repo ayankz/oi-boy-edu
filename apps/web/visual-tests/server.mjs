@@ -13,6 +13,8 @@ for (const path of ["src", "public", "next.config.ts", "tsconfig.json", "package
 for (const [source, target] of [
   ["session.ts", "src/server/auth/session.ts"],
   ["lesson-progress.ts", "src/server/learning/lesson-progress.ts"],
+  ["learning-plan.ts", "src/server/learning/learning-plan.ts"],
+  ["dashboard.ts", "src/server/learning/dashboard.ts"],
   ["practice.json", "src/server/wordpress/practice.json"],
   ["practice.json", "src/server/learning/practice.json"],
   ["client.ts", "src/server/wordpress/client.ts"],

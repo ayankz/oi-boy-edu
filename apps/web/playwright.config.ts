@@ -11,6 +11,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   updateSnapshots: "none",
+  // CI checks interactions on Linux; approved visual baselines are still pending.
+  ignoreSnapshots: process.env.VISUAL_FUNCTIONAL_ONLY === "1",
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,

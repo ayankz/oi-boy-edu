@@ -36,6 +36,7 @@ vi.mock("@/server/learning/lesson-progress", () => ({
   submitQuizAnswers: vi.fn(), completeLessonWithoutQuiz: vi.fn(),
 }));
 vi.mock("@/server/auth/session", () => ({ requirePageSession: vi.fn() }));
+vi.mock("@/server/learning/learning-plan", () => ({ getLearningPlan: async () => null, getTodaysLearningPlan: async () => null }));
 vi.mock("@/server/wordpress/client", () => ({
   LessonUnavailableError: class extends Error { constructor(readonly moduleId: unknown) { super("Lesson temporarily unavailable"); } },
   getCourseBySlug: vi.fn(),
@@ -47,6 +48,7 @@ vi.mock("@/server/wordpress/client", () => ({
   getModulesByCourseId: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
   notFound: () => { throw new Error("Not found"); },
   redirect: (url: string) => { throw new Error(`Redirect: ${url}`); },
 }));
@@ -297,7 +299,7 @@ describe("published learning progress", () => {
     vi.mocked(getLessons).mockResolvedValue([lesson]);
     expect(await home()).not.toContain("Continue learning");
     vi.mocked(getLessons).mockResolvedValue([]);
-    expect(await home()).toContain("haven’t started");
+    expect(await home()).toContain("Make room for learning");
   });
 
   it("keeps content and navigation available on Firestore read failures", async () => {
