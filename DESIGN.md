@@ -93,17 +93,22 @@ Use Material Symbols Outlined, 1em, with variable weight 100–700 and FILL 0–
 
 The desktop reference at 1440px uses a fixed charcoal rail, a fluid 1200px maximum canvas with 32px padding, and a 12-column dashboard grid: 8+4 columns on the first row and 5+7 on the second. Tablet reference at 768px uses compact or collapsible navigation, 24px page margins and a one- or two-column layout; the Stitch system describes 20px grid gutters. Mobile reference at 390px uses a sticky dark header, menu drawer, compact profile avatar, 16px page margins and vertical gaps, and a single-column flow. The dashboard can use horizontal-scroll or stacked poster cards.
 
-The approved AYA-113 Dashboard supersedes that original grid: use 8+4 columns from
-1024px, with Today's Learning Plan as the primary block and a compact week calendar
-and image-free Continue Learning card in the secondary column. Use natural card
-heights and start alignment; never stretch cards to fill empty space. Below 1024px,
-stack the week strip, daily plan and compact resume card. The editor replaces the
-daily-plan body inline, without a new route or modal. Keep 32/24/16px page gutters.
+The latest approved AYA-113 Dashboard supersedes the original grid and earlier plan
+UI: use 8+4 columns from 1024px, with compact Continue Learning above My Courses in
+the main column and Learning Progress in the secondary column. Below 1024px, stack
+that main content followed by Learning Progress. Use natural card heights and start
+alignment; never stretch cards to fill empty space. Keep 32/24/16px page gutters.
 Continue Learning shows one resumable lesson, brief course/module context and one
 working link, without large artwork, synopsis, estimated duration or statistics.
-The calendar distinguishes persisted assignments/completion, future scheduled days
-and rest days. Missing history is unknown, not rest or completed; future schedule
-capacity is not a formed assignment. No demo toggles or nonfunctional actions.
+My Courses includes all started published courses, including completed courses.
+Each has its own progress ring: completed lessons use green #2F7D32, in-progress
+lessons use brand-orange, and unstarted lessons use outline-variant gray. The center
+shows the completed percentage; show 100% only when every currently published
+lesson is completed, and no percentage when there are no published lessons. Keep
+text labels/counts alongside colors. Explore Courses is a plain text link without
+an icon. Do not show Learning Plan, its editor, daily goals or the week calendar on
+Dashboard. The server Learning Plan Engine and saved records remain untouched;
+Dashboard reads only the published catalog and user Progress.
 
 Reference widths are not media-query thresholds: the technical specification identifies mobile base below 640px, `md` at 768px, `lg` at 1024px and `xl` at 1280px. The reference navigation includes Dashboard, Courses, Practice, Progress and Profile; AYA-98 does not authorize creating the latter three routes. Focused learning views illustrate a dark top header and 8+4 workspace; their product mechanics require separate approval under the issue's scope guard.
 

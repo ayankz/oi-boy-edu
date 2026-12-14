@@ -3,13 +3,14 @@
 .learning-dashboard .font-headline { font-family: var(--oi-display), sans-serif; }
 .learning-dashboard .font-mono { font-family: var(--oi-mono), monospace; }
 .dashboard-layout { display: grid; gap: 16px; align-items: start; }
-.dashboard-main { order: 2; }
-.dashboard-secondary { display: contents; }
-.dashboard-week { order: 1; }
-.dashboard-continue { order: 3; }
+.dashboard-main { min-width: 0; }
+.dashboard-secondary { min-width: 0; }
+.course-progress-ring { width: 112px; height: 112px; flex-shrink: 0; }
+.course-progress-completed { color: #2F7D32; }
+.course-progress-started { color: var(--color-brand-orange); }
+.course-progress-pending { color: var(--color-outline-variant); }
 @media (min-width: 768px) { .dashboard-layout { gap: 24px; } }
 @media (min-width: 1024px) {
   .dashboard-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-  .dashboard-main { order: 1; }
-  .dashboard-secondary { order: 2; display: flex; min-width: 0; flex-direction: column; gap: 16px; }
+  .dashboard-secondary { display: flex; flex-direction: column; gap: 16px; }
 }
